@@ -1,0 +1,161 @@
+\long\def\answerbox@info{}
+\long\def\answerbox@solution{}
+
+\NewDocumentEnvironment{answerinfo}{+b}
+{
+	\gdef\answerbox@info{#1}
+}
+{}
+
+\NewDocumentEnvironment{answersolution}{+b}
+{
+	\gdef\answerbox@solution{#1}
+}
+{}
+
+\newif\ifanswerboxshowinfo
+
+\NewDocumentEnvironment{answerbox}{O{}}
+{
+	% -------------------------
+	% DEFAULTS (wie bei dir)
+	% -------------------------
+	\pgfkeys{
+		taskbox/.is family,
+		taskbox/default/.style={
+			mode=empty,
+			step=5mm,
+			bg=white,
+			height=10cm,
+			arc=1mm,
+			rule=0.5pt,
+			showinfo=true
+		},
+		taskbox/mode/.store in=\taskmode,
+		taskbox/step/.store in=\taskstep,
+		taskbox/bg/.store in=\taskbg,
+		taskbox/height/.store in=\taskheight,
+		taskbox/arc/.store in=\taskarc,
+		taskbox/rule/.store in=\taskrule,
+		taskbox/showinfo/.is if=answerboxshowinfo
+	}
+	
+	\pgfkeys{/taskbox, default, #1}
+	
+	\noindent
+	\begin{tcolorbox}[
+		enhanced,
+		breakable,
+		width=\linewidth,
+		height=\taskheight,
+		colframe=black,
+		colback=\taskbg,
+		boxrule=\taskrule,
+		arc=\taskarc,
+		boxsep=0mm,
+		left=2mm,right=2mm,top=2mm,bottom=2mm,
+		
+		underlay={
+			\begin{scope}
+				\clip (interior.south west) rectangle (interior.north east);
+				
+				\pgfmathsetlengthmacro{\Step}{\taskstep}
+				\pgfmathsetlengthmacro{\W}{\tcbtextwidth}
+				\pgfmathsetlengthmacro{\H}{\taskheight}
+				
+				\pgfmathtruncatemacro{\Nx}{floor(\W/\Step)}
+				\pgfmathtruncatemacro{\Ny}{floor(\H/\Step)}
+				
+				\ifdefined\showsolutions
+				\else
+				\ifdefined\showresults
+				\else
+				
+				% -------------------------
+				% GRID
+				% -------------------------
+				\ifnum\pdfstrcmp{\taskmode}{grid}=0
+				\foreach \i in {1,...,\Nx}{
+					\draw[gray!40]
+					([xshift=\i*\Step]interior.south west)
+					-- ([xshift=\i*\Step]interior.north west);
+				}
+				
+				\foreach \j in {1,...,\Ny}{
+					\draw[gray!40]
+					([yshift=\j*\Step]interior.south west)
+					-- ([yshift=\j*\Step]interior.south east);
+				}
+				
+				% -------------------------
+				% DOTS
+				% -------------------------
+				\else\ifnum\pdfstrcmp{\taskmode}{dots}=0
+				\foreach \i in {1,...,\Nx}{
+					\foreach \j in {1,...,\Ny}{
+						\fill[gray!40]
+						([xshift=\i*\Step,yshift=\j*\Step]interior.south west)
+						circle (0.35pt);
+					}
+				}
+				
+				% -------------------------
+				% LINES
+				% -------------------------
+				\else\ifnum\pdfstrcmp{\taskmode}{lines}=0
+				\foreach \j in {1,...,\Ny}{
+					\draw[gray!40]
+					([yshift=\j*\Step]interior.south west)
+					-- ([yshift=\j*\Step]interior.south east);
+				}
+				\fi\fi\fi
+				
+				\fi\fi
+			\end{scope}
+		}
+		]
+	}
+	
+{
+	\ifdefined\showsolutions
+	
+	\ifanswerboxshowinfo
+	\answerbox@info\par
+	\fi
+	
+	{\color{red}\answerbox@solution}
+	
+	\else
+	
+	\answerbox@info
+	
+	\ifdefined\showresults
+	\answerbox@solution
+	\fi
+	
+	\fi
+	
+\end{tcolorbox}
+\vspace{0.3cm}
+}
+
+% Verwendung
+%\begin{answerbox}[mode=grid,height=8cm]
+%	
+%	\begin{answerinfo}
+%		\textbf{2. Boolesche Gleichungen}
+%		
+%		\begin{lstlisting}
+%			AND(A,B) = A * B
+%			OR(A,B)  = A + B
+%		\end{lstlisting}
+%		
+%	\end{answerinfo}
+%	
+%	\begin{answersolution}
+%		\begin{align}
+%			F &= A \cdot B + \overline{A}
+%		\end{align}
+%	\end{answersolution}
+%	
+%\end{answerbox}

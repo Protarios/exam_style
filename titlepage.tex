@@ -1,0 +1,468 @@
+%------------------------------------------------------------------
+% Kopf und Fußzeile
+%------------------------------------------------------------------
+
+\fancyhead[L]{\Pruefung}
+\fancyhead[C]{}
+\fancyhead[R]{\Fakultaet}
+
+\fancyfoot[L]{\Erstpruefer}
+\fancyfoot[C]{\Semester}
+\fancyfoot[R]{Seite \thepage\ von \pageref{LastPage}}
+
+
+% Book information for PDF metadata, remove/comment this block if not required 
+%\hypersetup{
+%	pdftitle={\Pruefung}, % Title field
+%	pdfauthor={\Erstpruefer}, % Author field
+%	pdfsubject={\Pruefung}, % Subject field
+%	%			pdfkeywords={assignment, latex}, % Keywords
+%	pdfcreator={LaTeX}, % Content creator field
+%}
+
+% Definition eines neuen Seitenstils "myempty"
+\fancypagestyle{myempty}{%
+	\fancyhf{}                         % alle Kopf- und Fußzeilen löschen
+	\renewcommand{\headrulewidth}{0pt} % keine Kopf-Linie
+	\fancyfoot[R]{Seite \thepage\ von \pageref{LastPage}}
+	% Falls Sie zusätzlich Text in der Fußzeile möchten, z.B. "Leerseite":
+	% \fancyfoot[C]{\thepage \hspace{1em} (Leerseite)}
+}
+
+\ifdefined\isenglish
+\begin{tabularx}{\textwidth}{@{}m{0.8\textwidth} m{0.15\textwidth}@{}}
+	\IfFileExists{C:/Users/burda/Documents/Templates/Klausuren - LateX/headerfiles/thws-logo_horiz_en_black.pdf}{%
+		\includegraphics[width=0.85\linewidth]{C:/Users/burda/Documents/Templates/Klausuren - LateX/headerfiles/thws-logo_horiz_en_black.pdf}%
+	}{%
+		\IfFileExists{headerfiles/thws-logo_horiz_en_black.pdf}{%
+			\includegraphics[width=0.85\linewidth]{headerfiles/thws-logo_horiz_en_black.pdf}%
+		}{%
+			\typeout{Warning: header.tex not found in any path!}%
+		}%
+	}%
+	&
+	\begin{tabular}{|r|c|}
+		\hline
+		Number & Seat \\
+		\hline
+		\rule{0pt}{0.5cm}\ifdefined\Anzahl /\ \Anzahl \fi  &  \\
+		\hline
+	\end{tabular}
+\end{tabularx}
+\else
+\begin{tabularx}{\textwidth}{@{}m{0.8\textwidth} m{0.15\textwidth}@{}}
+	\IfFileExists{C:/Users/burda/Documents/Templates/Klausuren - LateX/headerfiles/thws-logo_horiz_de_black.pdf}{%
+		\includegraphics[width=0.65\linewidth]{C:/Users/burda/Documents/Templates/Klausuren - LateX/headerfiles/thws-logo_horiz_de_black.pdf}%
+	}{%
+		\IfFileExists{headerfiles/thws-logo_horiz_de_black.pdf}{%
+			\includegraphics[width=0.65\linewidth]{headerfiles/thws-logo_horiz_de_black.pdf}%
+		}{%
+			\typeout{Warning: header.tex not found in any path!}%
+		}%
+	}%
+	&
+	\begin{tabular}{|r|c|}
+		\hline
+		Nummer & Platz \\
+		\hline
+		\rule{0pt}{0.5cm}\ifdefined\Anzahl /\ \Anzahl \fi  &  \\
+		\hline
+	\end{tabular}
+\end{tabularx}
+\fi
+
+\vspace{4mm}
+
+%------------------------------------------------------------------
+% Klausurtitel und Jahr
+%------------------------------------------------------------------
+
+{\Large \textbf{\Pruefung} - \Semester}
+
+\vspace{3mm}
+
+\ifdefined\isenglish
+\begin{tabularx}{\textwidth}{X X}
+	\textbf{Name:} \rule{6cm}{0.4pt} & \textbf{First Name:} \rule{6cm}{0.4pt} \\
+	\textbf{Mat.-Nr.:} \rule{5.55cm}{0.4pt} & \\ %Summer Term 2026 \\
+	& \\
+	\textbf{Examiners: }\Erstpruefer & \textbf{Exam Date: }\Datum\\
+	\hspace{\widthof{\textbf{Examiners: }}}\Zweitpruefer &\textbf{Available Time: }\Pruefungszeit\\
+\end{tabularx}
+\else
+\begin{tabularx}{\textwidth}{X X}
+	\textbf{Name:} \rule{6cm}{0.4pt} & \textbf{Vorname:} \rule{6cm}{0.4pt} \\
+	\textbf{Mat.-Nr.:} \rule{5.55cm}{0.4pt} & \\ %Sommersemester 2026 \\
+	& \\
+	\textbf{Prüfer: }\Erstpruefer & \textbf{Prüfungsdatum: }\Datum\\
+	\hspace{\widthof{\textbf{Prüfer: }}}\Zweitpruefer &\textbf{Verfügbare Zeit: }\Pruefungszeit\\
+\end{tabularx}
+\fi
+
+%-------------------------------------------------------------------
+
+\vspace{5mm}
+\hrule
+\vspace{5mm}
+
+%------------------------------------------------------------------
+% Prüfungsbedingungen
+%------------------------------------------------------------------
+
+\begin{tcolorbox}[colframe=black, colback=white]
+	\Pruefungsbedingungen
+\end{tcolorbox}
+
+%\newcommand{\naufgaben}{\number\totvalue{aufgabe}}
+
+\newcount\naufgaben
+\newcount\naufgabenB
+\naufgaben=\totvalue{aufgabe}
+
+\ifnum\naufgaben>13
+	\ifnum\naufgaben<16
+		\naufgabenB=\naufgaben
+		\naufgaben=0
+%		\advance\naufgaben by -\naufgaben
+	\else
+		\naufgabenB=15
+	%	\naufgabenB=\naufgaben
+		\advance\naufgaben by -15
+	\fi
+
+\else
+	\naufgabenB=0
+\fi
+
+
+\newcommand{\aufgabenkopf}{%
+	\pgfmathtruncatemacro{\Start}{\naufgabenB+1}
+	\def\temp{}%
+	\ifnum\naufgaben>0
+	\foreach \i in {\Start,...,\totvalue{aufgabe}}{%
+		\ifx\temp\empty
+			\xdef\temp{\i}%
+		\else
+			\xdef\temp{\temp & \i}%
+		\fi
+	}%
+	\fi
+	\temp%
+}
+
+\newcommand{\aufgabenkopfB}{%
+	\def\temp{}%
+	\ifnum\naufgabenB>0
+	\foreach \i in {1,...,\naufgabenB}{%
+		\ifx\temp\empty
+			\xdef\temp{\i}%
+		\else
+			\xdef\temp{\temp & \i}%
+		\fi
+	}%
+	\fi
+	\temp%
+}
+
+\newcommand{\aufgabenleer}{%
+	\def\temp{}%
+	\ifnum\naufgaben>0
+		\foreach \i in {1,...,\naufgaben}{%
+			\ifnum\i>1
+			\xdef\temp{\temp &}%
+			\fi
+		}%
+	\fi
+	\temp
+}
+
+\newcommand{\aufgabenleerB}{%
+	\def\temp{}%
+	\ifnum\naufgabenB>0
+	\foreach \i in {1,...,\naufgabenB}{%
+		\ifnum\i>1
+		\xdef\temp{\temp &}%
+		\fi
+	}%
+	\fi
+	\temp
+}
+
+
+%\newcommand{\aufgabenzeile}{%
+%	\ifnum\naufgaben>0
+%		\ifdefined\aufgabenpunkte
+%			\ifx\aufgabenpunkte\empty
+%				\aufgabenleer
+%			\else
+%				\aufgabenpunkte
+%			\fi
+%		\else
+%			\aufgabenleer
+%		\fi	
+%	\fi
+%}
+%
+%\newcommand{\aufgabenzeileB}{%
+%	\ifnum\naufgabenB>0
+%		\ifdefined\aufgabenpunkteB
+%			\ifx\aufgabenpunkteB\empty
+%				\aufgabenleerB
+%			\else
+%				\aufgabenpunkteB
+%			\fi
+%		\else
+%			\aufgabenleerB
+%		\fi
+%	\fi
+%}
+
+%\newcommand{\firstcol}{\numexpr\naufgaben+3\relax}
+%\newcommand{\lastcol}{\numexpr\naufgaben+5\relax}
+%\newcommand{\mycline}{\cline{1-\firstcol}}
+%\newcommand{\myothercline}{\cline{\lastcol-\lastcol}}
+%
+%\newcommand{\punkttabellemitunterschrift}{%
+	%	\noindent
+	%	\begin{tabularx}{\textwidth}{|l|
+			%			*{\naufgaben}{>{\centering\arraybackslash}m{0.5cm}|}
+			%			>{\centering\arraybackslash}m{0.8cm}|
+			%			>{\centering\arraybackslash}m{1.0cm}|
+			%			>{\centering\arraybackslash}m{0.1cm}|
+			%			X|}
+		%		\mycline\myothercline
+		%		Aufgabe & \aufgabenkopf & $\sum$ & Note & \multirow{3}{*} & Unterschriften \\
+		%		\mycline
+		%		Erreichte Punkte & \aufgabenleer & & & & \rule{0.9\linewidth}{0.4pt} \rule{0pt}{0.8cm}\\
+		%		\mycline
+		%		Erreichbare Punkte & \aufgabenzeile & \gesamtpunkte & & & \rule{0.9\linewidth}{0.4pt}\rule{0pt}{0.8cm}\\
+		%		\mycline\myothercline
+		%	\end{tabularx}	
+	%}
+	
+
+
+%--------- Generieren der Punkteliste für die Tabelle aus den gespeicherten Punkte pro Aufgabe
+\ExplSyntaxOn
+
+\NewDocumentCommand{\aufgabenzeile}{}{%
+	\exp_args:No \clist_use:nn { \aufgabenpunkte } { & }
+}
+
+\ExplSyntaxOff
+
+
+%--------- Gesamtpunkte berechnen (Abgesichert gegen leere Listen)
+\ExplSyntaxOn
+
+\newcommand{\berechnegesamtpunkte}{%
+	\int_zero:N \l_tmpa_int
+	% Prüfen, ob die Aufgabenpunkte-Liste leer oder undefiniert ist
+	\tl_if_empty:NTF \aufgabenpunkte
+	{
+		% Wenn leer, sind die Gesamtpunkte einfach 0
+		\xdef\gesamtpunkte{0}
+	}
+	{
+		% Nur mappen, wenn wirklich Elemente vorhanden sind
+		\exp_args:No \clist_map_inline:nn { \aufgabenpunkte }
+		{
+			\int_add:Nn \l_tmpa_int { ##1 }
+		}
+		\xdef\gesamtpunkte{\int_use:N \l_tmpa_int}
+	}
+}
+
+\ExplSyntaxOff
+
+\berechnegesamtpunkte
+
+%--------- Punkte aufteilen für zweizeilige Tabellen (Abgesichert!)
+\makeatletter
+
+% Zähler außerhalb definieren, um TeX-Register-Verschwendung zu vermeiden
+\newcount\api
+
+\newcommand{\splitap}{%
+	\gdef\apA{}%
+	\gdef\apB{}%
+	\api=0
+	
+	% KORRIGIERT: \item durch \ap@splititem ersetzt, um das originale \item nicht zu zerstören!
+	\@for\ap@splititem:=\aufgabenpunkte\do{%
+		\advance\api by 1
+		
+		% --- NULL FILTER ---
+		\def\tempitem{\ap@splititem}%
+		\ifx\tempitem\empty
+		\def\tempitem{ }%
+		\else
+		% Sicherer numerischer Vergleich
+		\ifnum\ap@splititem=0
+		\def\tempitem{ }%
+		\else
+		\edef\tempitem{\doubletopunkte{\ap@splititem}}%
+		\fi
+		\fi
+		
+		\ifnum\api<16
+		\ifx\apA\empty
+		\xdef\apA{\tempitem}%
+		\else
+		\xdef\apA{\apA & \tempitem}%
+		\fi
+		\else
+		\ifx\apB\empty
+		\xdef\apB{\tempitem}%
+		\else
+		\xdef\apB{\apB & \tempitem}%
+		\fi
+		\fi
+	}%
+}
+
+\makeatother
+
+\newcommand{\aufgabenpunkteA}{\apA}
+\newcommand{\aufgabenpunkteB}{\apB}
+
+\splitap
+
+
+%\show\aufgabenzeile
+%\typeout{PUNKTE=\aufgabenpunkte}
+%\typeout{PUNKTE=\aufgabenzeile}
+
+\newcommand{\punkttabelle}{%
+	\noindent
+	%	\makebox[\linewidth]{%
+		\begin{tabular}{|l|
+				*{\naufgaben}{>{\centering\arraybackslash}m{0.5cm}|}
+				>{\centering\arraybackslash}m{0.8cm}|  % Breite der Gesamtpunktezeile
+				>{\centering\arraybackslash}m{1.0cm}|} % Breite der Notenzeile
+			\hline
+			\ifdefined\isenglish Task\else Aufgabe\fi & \aufgabenkopf & $\sum$ & \ifdefined\isenglish Grade\else Note\fi\\
+			\hline
+			\ifdefined\isenglish Points achieved\else Erreichte Punkte\fi & \aufgabenleer & 
+			\ifdefined\aufgabenzeile
+			
+			\else
+				\ifdefined\gesamtpunkte
+					\tiny von \gesamtpunkte
+				\fi
+			\fi
+			\rule{0pt}{0.85cm} & \rule{0pt}{0.85cm}\\
+			\hline
+			\ifdefined\aufgabenzeile
+				\ifdefined\isenglish Points achievable\else Erreichbare Punkte\fi & \aufgabenpunkteA & \doubletopunkte{\gesamtpunkte} & \rule{0pt}{0.85cm} \\
+			\hline
+			\fi
+		\end{tabular}
+		%	}%	
+}
+
+\newcommand{\punkttabelleB}{%
+	\noindent
+	\begin{tabular}{|l|
+			*{\naufgabenB}{>{\centering\arraybackslash}m{0.5cm}|}}
+		\hline
+		\ifdefined\isenglish Task\else Aufgabe\fi & \aufgabenkopfB \\
+		\hline
+		\ifdefined\isenglish Points achieved\else Erreichte Punkte\fi\rule[-0.2cm]{0pt}{0.65cm} & \aufgabenleerB \\
+		\hline
+		\ifdefined\aufgabenpunkteB
+			\ifdefined\isenglish Points achievable\else Erreichbare Punkte\fi\rule[-0.2cm]{0pt}{0.65cm} & \aufgabenpunkteB \\
+			\hline
+		\fi
+	\end{tabular}
+}	
+
+\newcommand{\punkttabelleC}{%
+	\noindent
+	%	\makebox[\linewidth]{%
+		\begin{tabular}{|l|
+				>{\centering\arraybackslash}m{0.8cm}|  % Breite der Gesamtpunktezeile
+				>{\centering\arraybackslash}m{1.0cm}|} % Breite der Notenzeile
+			\hline
+			& $\sum$ & \ifdefined\isenglish Grade\else Note\fi\\
+			\hline
+			\ifdefined\isenglish Points achieved\else Erreichte Punkte\fi &
+			\ifdefined\aufgabenpunkte
+			
+			\else
+			\ifdefined\gesamtpunkte
+			\tiny von \gesamtpunkte
+			\fi
+			\fi
+			\rule{0pt}{0.85cm} & \rule{0pt}{0.85cm}\\
+			\hline
+			\ifdefined\aufgabenpunkte
+			\ifdefined\isenglish Points achievable\else Erreichbare Punkte\fi & \textbf{\doubletopunkte{\gesamtpunkte}} & \rule{0pt}{0.85cm} \\
+			\hline
+			\fi
+		\end{tabular}
+		%	}%	
+}
+
+\newcommand{\unterschrift}{%
+	\noindent
+	%	\makebox[\linewidth]{%
+		\ifboolexpr{ test {\ifnumcomp{\naufgaben}{>}{6}} and test {\ifnumcomp{\naufgaben}{<}{9}} }
+		{%
+			% Dieser Code wird ausgeführt, wenn naufgaben = 7 oder 8 ist
+			\begin{tabular}{|>{\arraybackslash}m{3.9cm}|} % Breite der Unterschriftspalte
+				\hline
+				\ifdefined\isenglish Signatures\else Unterschriften\fi \\
+				\hline
+				\rule{0.9\linewidth}{0.4pt} \rule{0pt}{0.7cm}\newline
+				\tiny \Erstpruefer \vspace{-1mm} \\
+				\hline
+				\rule{0.9\linewidth}{0.4pt}\rule{0pt}{0.7cm}\newline
+				\tiny \Zweitpruefer \vspace{-1mm} \\
+				\hline
+			\end{tabular}%
+		}
+		{%
+			% Dieser Code wird für alle anderen Werte ausgeführt (≤6 oder ≥9)
+			\begin{tabular}{|>{\arraybackslash}m{5.75cm}|} % Breite der Unterschriftspalte
+				\hline
+				\ifdefined\isenglish Signature\else Unterschriften\fi \\
+				\hline
+				\rule{0.9\linewidth}{0.4pt}\rule{0pt}{0.7cm}\newline
+				\tiny \Erstpruefer \vspace{-1mm} \\
+				\hline
+				\rule{0.9\linewidth}{0.4pt}\rule{0pt}{0.7cm}\newline
+				\tiny \Zweitpruefer \vspace{-1mm} \\
+				\hline
+			\end{tabular}%
+		}
+	}
+
+%\ifshowtabelle	
+\ifdefined\notabelle
+\else
+	\vfill
+	\ifnum\naufgabenB>0
+		\renewcommand{\aufgabenpunkteA}{\apB}
+		\renewcommand{\aufgabenpunkteB}{\apA}
+		\punkttabelleB
+		
+		\ifnum\naufgaben>0
+			\punkttabelle\hfill\unterschrift
+		\else
+			\punkttabelleC\hfill\unterschrift
+	\fi
+	\else
+		\ifnum\naufgaben>8
+			\punkttabelle
+			
+			\unterschrift
+		\else
+			\punkttabelle\hfill\unterschrift
+		\fi	
+		
+	\fi
+	\vspace{1cm}
+\fi
+
+\newpage

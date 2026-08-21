@@ -1,0 +1,147 @@
+%%%%%%%% ANSWERBOX %%%%%%%%
+
+\NewDocumentCommand{\answerbox}{O{} +m}{%
+	%
+	\newif\iftaskshowinfo
+	% -------------------------
+	% defaults
+	% -------------------------
+	\pgfkeys{
+		taskbox/.is family,
+		taskbox/default/.style={
+			mode=empty,
+			step=5mm,
+			bg=white,
+			height=10cm,
+			arc=1mm,
+			rule=0.5pt,
+			info={},
+			showinfo=true,
+			result={}
+		},
+		taskbox/mode/.store in=\taskmode,
+		taskbox/step/.store in=\taskstep,
+		taskbox/bg/.store in=\taskbg,
+		taskbox/height/.store in=\taskheight,
+		taskbox/arc/.store in=\taskarc,
+		taskbox/rule/.store in=\taskrule,
+		taskbox/info/.store in=\taskinfo,
+		taskbox/showinfo/.is if=taskshowinfo,
+		taskbox/result/.store in=\taskresult
+	}
+	\pgfkeys{/taskbox, default, #1}
+	
+	
+	\noindent
+	%	\vspace{0.3cm}
+	\begin{tcolorbox}[
+		enhanced,
+		width=\linewidth,
+		height=\taskheight,
+		colframe=black,
+		colback=\taskbg,
+		boxrule=\taskrule,
+		arc=\taskarc,
+		boxsep=0mm,
+		left=2mm,
+		right=2mm,
+		top=2mm,
+		bottom=2mm,
+		underlay={
+			\begin{scope}
+				\clip (interior.south west) rectangle (interior.north east);
+				
+				\pgfmathsetlengthmacro{\Step}{\taskstep}
+				\pgfmathsetlengthmacro{\W}{\tcbtextwidth}
+				\pgfmathsetlengthmacro{\H}{\taskheight}
+				
+				\pgfmathtruncatemacro{\Nx}{floor(\W/\Step)}
+				\pgfmathtruncatemacro{\Ny}{floor(\H/\Step)}
+				
+				\ifdefined\showsolutions
+				\else
+				\ifdefined\showresults
+				\else
+				% -------------------------
+				% GRID
+				% -------------------------
+				\ifnum\pdfstrcmp{\taskmode}{grid}=0
+				\ifdim\taskrule=0pt
+				\path (0,0) rectangle (\dimexpr\linewidth\relax,\taskheight);
+				\draw[step=\taskstep,gray!40]
+				(0,0)
+				grid
+				(\dimexpr\linewidth\relax,\taskheight);
+				\else
+				\foreach \i in {1,...,\Nx}{
+					\draw[gray!40]
+					([xshift=\i*\Step]interior.south west)
+					-- ([xshift=\i*\Step]interior.north west);
+				}
+				
+				\foreach \j in {1,...,\Ny}{
+					\draw[gray!40]
+					([yshift=\j*\Step]interior.south west)
+					-- ([yshift=\j*\Step]interior.south east);
+				}
+				\fi
+				
+				% -------------------------
+				% DOTS
+				% -------------------------
+				\else\ifnum\pdfstrcmp{\taskmode}{dots}=0
+				
+				\foreach \i in {1,...,\Nx}{
+					\foreach \j in {1,...,\Ny}{
+						\fill[gray!40]
+						([xshift=\i*\Step,yshift=\j*\Step]interior.south west)
+						circle (0.35pt);
+					}
+				}
+				
+				% -------------------------
+				% LINES
+				% -------------------------
+				\else\ifnum\pdfstrcmp{\taskmode}{lines}=0
+				
+				\foreach \j in {1,...,\Ny}{
+					\draw[gray!40]
+					([yshift=\j*\Step]interior.south west)
+					-- ([yshift=\j*\Step]interior.south east);
+				}
+				
+				\fi\fi\fi\fi\fi
+				
+			\end{scope}
+		}
+		]
+		%
+		% -------------------------
+		% content / solution switch
+		% -------------------------
+		\begingroup
+				
+		\ifdefined\showsolutions
+			\iftaskshowinfo
+				\ifdefempty{\taskinfo}{}{%
+					\taskinfo\newline
+				}
+			\fi
+			{\color{red}#2}
+		\else
+			\ifdefempty{\taskinfo}{}{%
+				\taskinfo
+			}
+			\ifdefined\showresults
+				\ifdefempty{\taskresult}{}{%
+					\taskresult
+					%					\fbox{\taskresult}
+				}
+			\fi	
+		\fi
+		
+		\endgroup
+		%
+	\end{tcolorbox}
+	\vspace{0.3cm}
+}
