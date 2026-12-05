@@ -20,7 +20,8 @@
 \RequirePackage{tabularray} % moderne tblr-Tabellen
 \UseTblrLibrary{booktabs}
 \UseTblrLibrary{amsmath}
-\UseTblrLibrary{tikz}
+% Die TikZ-Bibliothek misst Zellen mit Papierbreite. Druckvorlagen laden sie bei Bedarf.
+\@ifclassloaded{beamer}{\UseTblrLibrary{tikz}}{}
 
 % --- Interaktive und typografische Elemente ---------------------------------
 \@ifclassloaded{beamer}{\RequirePackage{multimedia}}{} % \movie

@@ -20,3 +20,7 @@ Bestehende Klausuren können das Paket weiterhin über `\input{_style/header.tex
 - `thws-exam.sty` enthält die Punktewertung für Klausuren. `thws-exercise.sty` lädt die Aufgabenbefehle für Übungen und richtet deren Bibliografie ein.
 
 Die beiden Basisdateien, `thws-colors.sty`, `thws-logo-tikz.sty`, `thws-bibliography.sty` sowie die drei Listings für Python, Terminal und C++ werden in [beamer_style](https://github.com/Protarios/beamer_style) auf `gpt` gepflegt und unverändert in dieses Repository übernommen.
+
+Die optionale `tabularray`-Bibliothek `tikz` kann bei Bedarf mit
+`\UseTblrLibrary{tikz}` geladen werden. Sie ändert die Breitenmessung
+in Tabellenzellen, insbesondere bei verschachtelten Tabellen.
