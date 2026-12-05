@@ -1,0 +1,140 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{_style/thws-exam}[2026/12/05 THWS-Klausuren und Punktewertung]
+
+\RequirePackage{_style/thws-paper-addons}
+\RequirePackage[square,sort,comma,numbers]{natbib}
+\RequirePackage{totcount}
+\makeatletter
+
+\newtotcounter{aufgabe}
+\newcounter{teilaufgabe}
+\newcounter{aufgabenpunkte@tmp}
+\newcommand{\aufgabenpunkte}{}
+\newif\ifaufgabefixed
+
+% Werte werden als ganze Halbpunkt-Einheiten in der AUX-Datei gespeichert.
+\newcommand{\addpunkt}[1]{%
+  \ifx\aufgabenpunkte\empty
+    \gdef\aufgabenpunkte{#1}%
+  \else
+    \g@addto@macro\aufgabenpunkte{,#1}%
+  \fi
+}
+\newcommand{\speicherepunkte}[1]{%
+  \immediate\write\@auxout{\string\addpunkt{#1}}%
+}
+% Eine positive Teilaufgabensumme wird auf der Titelseite gewertet.
+\newcommand{\finishaufgabe}{%
+  \ifnum\value{aufgabenpunkte@tmp}>0\relax
+    \speicherepunkte{\arabic{aufgabenpunkte@tmp}}%
+  \else
+    \ifaufgabefixed
+      \speicherepunkte{\punktetodouble{\fixedpoints}}%
+    \else
+      \speicherepunkte{\arabic{aufgabenpunkte@tmp}}%
+    \fi
+  \fi
+}
+
+\ExplSyntaxOn
+\NewExpandableDocumentCommand{\punktetodouble}{m}{\fp_to_int:n { 2*(#1) }}
+\NewExpandableDocumentCommand{\doubletopunkte}{m}{\fp_eval:n { (#1)/2 }}
+\newcommand{\getapitem}[1]{%
+  \edef\apresult{\int_eval:n { 0 \exp_args:No \clist_item:nn { \aufgabenpunkte } {#1} }}%
+}
+\ExplSyntaxOff
+
+\NewDocumentCommand{\aufgabe}{m o}{%
+  \ifnum\value{aufgabe}>0\relax
+    \finishaufgabe
+  \fi
+  \setcounter{aufgabenpunkte@tmp}{0}%
+  \aufgabefixedfalse
+  \IfNoValueF{#2}{\IfBlankF{#2}{\aufgabefixedtrue\def\fixedpoints{#2}}}%
+  \getapitem{\number\numexpr\value{aufgabe}+1\relax}%
+  \thwsTaskHeading{#1}{%
+    \ifnum\apresult>0\relax
+      \ [\doubletopunkte{\apresult}\ \ifdefined\isenglish Points\else Punkte\fi
+      \ifaufgabefixed
+        \ifnum\apresult=\punktetodouble{\fixedpoints}\relax
+        \else
+          \ \textcolor{red}{/ \fixedpoints\ \ifdefined\isenglish Points\else Punkte\fi}%
+        \fi
+      \fi]%
+    \else
+      \ifaufgabefixed
+        \ [\fixedpoints\ \ifdefined\isenglish Points\else Punkte\fi]%
+      \fi
+    \fi
+  }%
+}
+
+\NewDocumentCommand{\teilaufgabe}{+m o}{%
+  \IfNoValueF{#2}{%
+    \IfBlankF{#2}{\addtocounter{aufgabenpunkte@tmp}{\punktetodouble{#2}}}%
+  }%
+  \thwsSubtask{#1}{#2}%
+}
+\makeatother
+
+%------------------------------------------------------------------
+% Punkte
+%-----------------------------------------------------------------
+
+\newcommand{\punkte}[2][blue]{%
+	\tikz[overlay, baseline=-2.5ex] % overlay = über dem Text, baseline verschiebt es nach oben
+	\node[ellipse, draw=#1, fill=#1!20, inner sep=0.5pt,
+	minimum width=1.2em, minimum height=1.2em,
+	font=\bfseries\small, text=#1] {#2};%
+}
+
+\NewDocumentCommand{\punkt}{O{blue}}{%
+	\tikz[overlay, baseline=-2.5ex]{%
+		\node[text=#1, font=\bfseries\small] {\checkmark};
+	}
+}
+
+\NewDocumentCommand{\dpunkt}{O{blue}}{%
+	\tikz[overlay, baseline=-2.5ex]{%
+		\node[text=#1, font=\bfseries\small] {\checkmark\checkmark};
+	}
+}
+
+\NewDocumentCommand{\tpunkt}{O{blue}}{%
+	\tikz[overlay, baseline=-2.5ex]{%
+		\node[text=#1, font=\bfseries\small] {\checkmark\checkmark\checkmark};
+	}
+}
+
+%\NewDocumentCommand{\punkte}{O{red} g}{%
+%	\tikz[overlay, baseline=-2.5ex]{%
+%		\IfNoValueTF{#2}%
+%		{\node[text=#1, font=\bfseries\small] {\checkmark};}% kein Oval
+%		{\node[ellipse, draw=#1, fill=#1!20, inner sep=1.5pt,
+%			minimum width=1.2em, minimum height=1.2em,
+%			font=\bfseries\small, text=#1] {#2};}%
+%	}%
+%}
+
+\def\halfcheckmark{\tikz\draw[scale=0.3,fill=blue](0.0428,0.2999) -- (.25,0) -- (0.8251,0.879) -- (.25,.15) -- cycle (0.6993,0.3812) -- (0.7231,0.4094)  -- (0.442,0.7426) -- cycle;}
+
+\NewDocumentCommand{\hpunkt}{O{blue}}{%
+	\tikz[overlay, baseline=-1.8ex]{%
+		\node[text=#1, font=\bfseries\small] {\halfcheckmark};
+	}
+}
+
+\NewDocumentCommand{\thpunkt}{O{blue}}{%
+	\tikz[overlay, baseline=-1.8ex]{%
+		\node[text=#1, font=\bfseries\small] {\checkmark\halfcheckmark};
+	}
+}
+
+\AtEndDocument{%
+	\ifnum\value{aufgabe}>0
+		\finishaufgabe
+	\fi
+}
+
+
+%----------------------------------------------------------------------------------------

@@ -1,6 +1,6 @@
 %%%%%%%% ANSWERBOX %%%%%%%%
 
-\NewDocumentCommand{\answerbox}{O{} +m}{%
+\NewDocumentCommand{\answerbox}{O{} +g}{%
 	%
 	% -------------------------
 	% defaults
@@ -116,7 +116,7 @@
 		\begingroup
 		
 		\ifdefined\showsolutions
-		{\color{red}#2}
+		\IfNoValueF{#2}{{\color{red}#2}}
 		\else		
 		\ifdefined\showresults
 		\ifdefempty{\taskresult}{}{%

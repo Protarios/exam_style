@@ -1,0 +1,189 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{_style/thws-paper-addons}[2026/12/05 THWS-Drucklayout und Aufgabenbefehle]
+
+\RequirePackage{_style/thws-paper-packages}
+
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{3em}
+\pagestyle{fancy}
+\urlstyle{same}
+
+
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}} % Define a new right-aligned paragraph column type
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}} % Define a new left-aligned (no justification) paragraph column type
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}} % Define a new centered paragraph column type
+\setlength{\tabcolsep}{6pt}
+\renewcommand{\arraystretch}{1.2}
+
+\setlist{nolistsep, noitemsep} % Customize spacing inside and outside lists
+\setlist[itemize]{label=\raisebox{0.2ex}{\tiny$\blacksquare$}}
+\setlist[itemize,1]{label=\raisebox{0.20ex}{\scalebox{0.5}{$\blacksquare$}}}
+
+\renewcommand{\labelenumi}{\arabic{enumi}.} % Customize the first level numbered list characters
+\renewcommand{\labelenumii}{\alph{enumii}.} % Customize the second level numbered list characters
+\renewcommand{\labelenumiii}{\roman{enumiii}.} % Customize the third level numbered list characters
+
+
+\renewcommand{\labelitemi}{\raisebox{-2pt}{\Large \textbullet}} % Customize the first level bullet point character
+\renewcommand{\labelitemii}{--} % Customize the second level bullet point character
+\renewcommand{\labelitemiii}{$\circ$} % Customize the third level bullet point character
+
+\hypersetup{
+	colorlinks=true, % Whether to color links (a thin box is output around links if this is false)
+	%hidelinks, % Hide the default boxes around links
+	urlcolor=blue, % Color for \url and \href links
+	linkcolor=black, % Color for \ref/\nameref links
+	citecolor=red, % Color for reference citations like \cite{}
+	hyperindex=true, % Adds links from the page numbers in the index to the relevant page
+	linktoc=all, % Link from section names and page numbers in the table of contents
+}
+
+\definecolor{tableheader}{RGB}{220,230,245}
+\definecolor{darkgreen}{rgb}{0.0,0.4,0.0}
+\definecolor{infoblue}{RGB}{80,120,255}
+\definecolor{infoolive}{RGB}{192,230,191}
+\definechangesauthor[name=deleted, color=infoolive]{Info}
+
+\renewcommand{\Re}{\operatorname{\mathbb{R}e}}
+\renewcommand{\Im}{\operatorname{\mathbb{I}m}}
+\pgfmathsetlengthmacro{\RoundedTextHeight}{round(\textheight/(5mm))*(5mm)}
+
+\newcounter{none}
+\input{_style/codestyle_st}
+\input{_style/answerbox.tex}
+\input{_style/betteranswerbox.tex}
+\makeatletter
+
+\newcommand{\blackspoonicon}[1]{%
+	\raisebox{0ex}{%
+		\IfFileExists{Bilder/spoon_blackwhite.pdf}{%
+      \includegraphics[height=#1]{Bilder/spoon_blackwhite.pdf}%
+    }{\includegraphics[height=#1]{_style/spoon_blackwhite.pdf}}%
+	}%
+}
+
+\newcommand{\whitespoonicon}[1]{%
+	\raisebox{0ex}{%
+		\IfFileExists{Bilder/spoon_whiteblack.pdf}{%
+      \includegraphics[height=#1]{Bilder/spoon_whiteblack.pdf}%
+    }{\includegraphics[height=#1]{_style/spoon_whiteblack.pdf}}%
+	}%
+}
+
+\newcommand{\blackwhitespoon}{%
+	\mathrel{%
+		\mathchoice
+		{\blackspoonicon{1.1ex}} % displaystyle
+		{\blackspoonicon{1.1ex}} % textstyle (dein Referenzwert)
+		{\blackspoonicon{0.85ex}} % scriptstyle
+		{\blackspoonicon{0.65ex}} % scriptscriptstyle
+	}%
+}
+
+\newcommand{\whiteblackspoon}{%
+	\mathrel{%
+		\mathchoice
+		{\blackspoonicon{1.1ex}} % displaystyle
+		{\blackspoonicon{1.1ex}} % textstyle (dein Referenzwert)
+		{\blackspoonicon{0.85ex}} % scriptstyle
+		{\blackspoonicon{0.65ex}} % scriptscriptstyle
+	}%
+}
+
+\newcommand{\tikzcell}[1]{%
+	\begin{minipage}[c]{\linewidth}
+		\centering
+		\begingroup
+		\setlength{\baselineskip}{0pt}%
+		\input{#1}%
+		\endgroup
+	\end{minipage}
+}
+
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+	\sbox\pandoc@box{#1}%
+	\Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+	\Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+	\ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+	\ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+	\else\usebox{\pandoc@box}%
+	\fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makesavenoteenv{longtable}
+\providecommand{\tightlist}{%
+	\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+
+\DefineVerbatimEnvironment
+{mdcode}
+{Verbatim}{
+	fontsize=\small,
+	breaklines=true,
+	xleftmargin=2pt,
+	xrightmargin=2pt,
+	frame=single
+}
+
+\newcommand{\gridblock}[2]{%
+	\vspace{0pt}%
+	\noindent
+	\begin{tikzpicture}
+		\draw (0,0) rectangle (\linewidth,#1);
+
+		\ifdefined\showsolutions
+			\node[
+			anchor=north west,
+			text=red,
+			align=left,
+			inner sep=2mm
+			] at (0,#1)
+			{\begin{minipage}{0.95\linewidth}#2\end{minipage}};
+		\else
+			\draw[step=0.5cm,gray!40] (0,0) grid (\linewidth,#1);
+		\fi
+	\end{tikzpicture}%
+	\vspace{0pt}%
+}
+
+%------------------------------------------------------------------
+% Karomuster ohne Umrandung
+%------------------------------------------------------------------
+
+\NewDocumentCommand{\solutionblock}{m +m +m}{%
+	\noindent
+	\begin{minipage}[t][#1][t]{\linewidth}
+		\ifdefined\showsolutions
+		\color{red}#3
+		\else
+		#2
+		\fi
+	\end{minipage}
+}
+\newcommand{\thwsTaskHeading}[2]{%
+  \stepcounter{aufgabe}%
+  \setcounter{teilaufgabe}{0}%
+  \section*{\ifdefined\isenglish Task\else Aufgabe\fi\ \theaufgabe
+    \IfNoValueF{#1}{\IfBlankF{#1}{: #1}}#2}%
+}
+\newcommand{\thwsSubtask}[2]{%
+	\stepcounter{teilaufgabe}%
+
+	\vspace{1mm}
+	\noindent
+	{\large\bfseries\boldmath
+	\begin{tabularx}{\linewidth}{@{}p{0.2em}X r@{}}
+		\textbf{\alph{teilaufgabe})} &
+		\begin{minipage}[t]{\linewidth}%
+			#1%
+		\end{minipage}&
+		\IfNoValueF{#2}
+		{\IfBlankTF{#2}{}{[#2 \ifdefined\isenglish Points\else Punkte\fi]}}
+	\end{tabularx}
+	\par\nobreak
+%	\hspace{0.5mm}
+	}
+}
+\makeatother

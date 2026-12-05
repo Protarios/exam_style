@@ -1,0 +1,66 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{_style/thws_packages}[2026/12/05 THWS-Paketbasis]
+
+% --- Absolute Platzierung und Boxen -------------------------------------------
+\@ifclassloaded{beamer}{%
+  \RequirePackage[absolute,overlay]{textpos} % textblock fuer abstikz/absimage
+  \setlength{\TPHorizModule}{\paperwidth}
+  \setlength{\TPVertModule}{\paperheight}
+}{}
+\RequirePackage[most]{tcolorbox} % pptbox, Inline-Boxen, Terminal und Hilfsboxen
+\RequirePackage{adjustbox} % Positionieren, Beschneiden, Skalieren
+
+% --- Tabellen ---------------------------------------------------------------
+\RequirePackage{tabularx}   % automatisch breite Tabellenspalten
+\RequirePackage{array}      % zusaetzliche Spaltentypen
+\newcolumntype{Z}{>{\raggedright\arraybackslash\hspace{0pt}}m{\hsize}}
+\RequirePackage{booktabs}   % top-, mid-, bottomrule
+\RequirePackage{supertabular} % seitenuebergreifende Tabellen (nicht Beamer-Framebreak)
+\RequirePackage{multirow}   % Zellen ueber mehrere Zeilen
+\RequirePackage{tabularray} % moderne tblr-Tabellen
+\UseTblrLibrary{booktabs}
+\UseTblrLibrary{amsmath}
+\UseTblrLibrary{tikz}
+
+% --- Interaktive und typografische Elemente ---------------------------------
+\@ifclassloaded{beamer}{\RequirePackage{multimedia}}{} % \movie
+\RequirePackage[normalem,normalbf]{ulem} % underline, sout etc., ohne \emph-Umbau
+\RequirePackage{soul}       % Hervorhebungen und Durchstreichen
+\RequirePackage[outline]{contour} % Umriss an Text
+\RequirePackage{xspace}     % korrektes Leerzeichen nach Symbolmakros
+\RequirePackage{censor}     % mehrzeilige Luecken mit xblackout
+\RequirePackage{setspace}   % Zeilenabstand etwa in Verbatimtexten
+\RequirePackage{qrcode}     % QR-Codes ohne Bilddatei
+
+% --- TikZ, PGF und technische Diagramme -------------------------------------
+\RequirePackage{tikz}
+\usetikzlibrary{shapes.geometric,shapes.symbols,arrows,arrows.meta,backgrounds}
+\usetikzlibrary{calc,positioning,fit,patterns,intersections}
+\usetikzlibrary{decorations.pathmorphing,decorations.markings,decorations.pathreplacing}
+\usetikzlibrary{3d,angles,quotes,tikzmark}
+\RequirePackage{pgfplots}  % Achsen und Funktionsplots
+\RequirePackage{pgfkeys}   % benannte Parameter (besserlist/betterenum)
+\RequirePackage[european,cuteinductors,smartlabels]{circuitikz} % Schaltplaene
+\RequirePackage{graphicx}  % externe Grafiken und Skalierung
+
+% --- Mathematische Hilfen ---------------------------------------------------
+\RequirePackage{physics}  % Differentialoperatoren und physikalische Notation
+\RequirePackage{xfrac}    % schraege Brueche \sfrac
+\RequirePackage{cancel}   % mathematische Streichungen
+\@ifclassloaded{beamer}{\RequirePackage{trfsigns}}{} % newtxmath definiert \laplace bereits
+\RequirePackage{amsfonts} % zusaetzliche mathematische Schriften
+\RequirePackage{amsthm}   % Theoremumgebungen
+
+% --- PDF-Animation ----------------------------------------------------------
+\RequirePackage[controls]{animate} % PDF-Einzelbild-Animationen
+
+% --- THWS-Farben und Beamer-Konfiguration -----------------------------------
+\@ifclassloaded{beamer}{\RequirePackage{_style/thws-fonts}}{}
+\RequirePackage{_style/thws-colors}
+\RequirePackage{_style/thws-logo-tikz}
+\@ifclassloaded{beamer}{%
+  \RequirePackage{_style/thws-bibliography}
+  \renewcommand{\footcite}[1]{%
+    \footnote<.->[frame]{\citeauthor{#1}, \mkbibemph{\citetitle{#1}} (\citeyear{#1})}%
+  }
+}{}

@@ -1,0 +1,37 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{_style/thws-paper-packages}[2026/12/05 Zusaetzliche Pakete fuer THWS-Druckvorlagen]
+
+\RequirePackage[margin=15mm]{geometry}
+\RequirePackage[utf8]{inputenc}
+\RequirePackage[T1]{fontenc}
+\RequirePackage{avant,newtxtext}
+\RequirePackage[amsthm]{newtxmath}
+\RequirePackage{microtype,csquotes,siunitx}
+\ifdefined\isenglish
+  \RequirePackage[ngerman,english]{babel}
+\else
+  \RequirePackage[english,ngerman]{babel}
+\fi
+
+\RequirePackage{_style/thws_packages}
+\RequirePackage{mathtools}
+\RequirePackage{_style/thws-common}
+
+\RequirePackage{nicematrix,enumitem,caption,subcaption,bm,wrapfig}
+\RequirePackage{float,placeins,parskip}
+\RequirePackage{fancyhdr,lastpage,longtable,calc,etoolbox,afterpage}
+\usetikzlibrary{patterns.meta,circuits.logic.IEC,circuits.plc.ladder}
+
+\RequirePackage{hyperref}
+\RequirePackage[nameinlink,noabbrev,ngerman]{cleveref}
+\RequirePackage{bookmark,fvextra}
+\IfFileExists{xurl.sty}{\RequirePackage{xurl}}{}
+\IfFileExists{footnotehyper.sty}{\RequirePackage{footnotehyper}}{\RequirePackage{footnote}}
+\RequirePackage[commandnameprefix=ifneeded,todonotes={textsize=tiny}]{changes}
+\RequirePackage{blindtext}
+
+\RequirePackage{iftex}
+\ifluatex
+  \RequirePackage{pdftexcmds}
+  \let\pdfstrcmp\pdf@strcmp
+\fi

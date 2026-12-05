@@ -1,0 +1,39 @@
+%------------------------------------------------------------------
+% Kopf und Fußzeile
+%------------------------------------------------------------------
+
+\fancyhead[L]{\Subject}
+\fancyhead[C]{}
+\fancyhead[R]{\Semester}
+
+\fancyfoot[L]{\ifdefined\AuthorA\AuthorA\fi}
+\fancyfoot[C]{\ifdefined\AuthorB\AuthorB\fi}
+\fancyfoot[R]{\ifdefined\isenglish Page\else Seite\fi\ \thepage\ \ifdefined\isenglish of\else von\fi\ \pageref{LastPage}}
+
+
+\begin{titlepage}
+	
+	\newcommand{\HRule}{\rule{\linewidth}{0.5mm}} 							% horizontal line and its thickness
+	\center 
+	
+	% University
+	\ifdefined\isenglish
+	\textsc{\LARGE Technical University of Applied Sciences\\Würzburg-Schweinfurt}
+	\else\textsc{\LARGE Technische Hochschule Würzburg-Schweinfurt}\fi\\[1cm]
+	
+	% Document info
+	\textsc{\Large \Subject}\\[0.2cm]
+	\textsc{\large \Semester}\\[1cm] 										% Course Code
+	\HRule \\[0.8cm]
+	{ \huge \bfseries \AssignmentA
+	\ifdefined\AssignmentB\\\vspace{10pt}\AssignmentB\fi}\\[0.7cm]								% Assignment
+	\HRule \\[2cm]
+	\large
+	\Faculty\\
+	\emph{\Author}\\[1.5cm]													% Author info
+	{\large \ifdefined\DocDate\DocDate\else\today\fi}\\[5cm]
+	\ifdefined\isenglish\includegraphics[width=0.6\textwidth]{_style/thws-logo_vert_en_orange-rgb.pdf}\\[1cm]
+	\else\includegraphics[width=0.6\textwidth]{_style/thws-logo_vert_de_orange-rgb.pdf}\\[1cm] 	% University logo
+	\fi
+	\vfill 
+\end{titlepage}

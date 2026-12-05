@@ -118,6 +118,7 @@
 \newcount\naufgaben
 \newcount\naufgabenB
 \naufgaben=\totvalue{aufgabe}
+\ifnum\naufgaben<0 \naufgaben=0\fi
 
 \ifnum\naufgaben>13
 	\ifnum\naufgaben<16
@@ -277,56 +278,31 @@
 
 \berechnegesamtpunkte
 
-%--------- Punkte aufteilen für zweizeilige Tabellen (Abgesichert!)
-\makeatletter
-
-% Zähler außerhalb definieren, um TeX-Register-Verschwendung zu vermeiden
-\newcount\api
-
-\newcommand{\splitap}{%
-	\gdef\apA{}%
-	\gdef\apB{}%
-	\api=0
-	
-	% KORRIGIERT: \item durch \ap@splititem ersetzt, um das originale \item nicht zu zerstören!
-	\@for\ap@splititem:=\aufgabenpunkte\do{%
-		\advance\api by 1
-		
-		% --- NULL FILTER ---
-		\def\tempitem{\ap@splititem}%
-		\ifx\tempitem\empty
-		\def\tempitem{ }%
-		\else
-		% Sicherer numerischer Vergleich
-		\ifnum\ap@splititem=0
-		\def\tempitem{ }%
-		\else
-		\edef\tempitem{\doubletopunkte{\ap@splititem}}%
-		\fi
-		\fi
-		
-		\ifnum\api<16
-		\ifx\apA\empty
-		\xdef\apA{\tempitem}%
-		\else
-		\xdef\apA{\apA & \tempitem}%
-		\fi
-		\else
-		\ifx\apB\empty
-		\xdef\apB{\tempitem}%
-		\else
-		\xdef\apB{\apB & \tempitem}%
-		\fi
-		\fi
-	}%
-}
-
-\makeatother
+% Die erste Zeile enthält höchstens 15 Aufgaben.
+\ExplSyntaxOn
+\tl_new:N \apA
+\tl_new:N \apB
+\cs_new_protected:Npn \thws_points_cell:Nn #1#2
+  {
+    \tl_if_empty:NF #1 { \tl_put_right:Nn #1 { & } }
+    \int_compare:nNnTF {#2} = {0}
+      { \tl_put_right:Nn #1 { \relax } }
+      { \tl_put_right:Ne #1 { \doubletopunkte{#2} } }
+  }
+\int_zero:N \l_tmpa_int
+\clist_set:No \l_tmpa_clist { \aufgabenpunkte }
+\clist_map_inline:Nn \l_tmpa_clist
+  {
+    \int_incr:N \l_tmpa_int
+    \int_compare:nNnTF { \l_tmpa_int } < {16}
+      { \thws_points_cell:Nn \apA {#1} }
+      { \thws_points_cell:Nn \apB {#1} }
+  }
+\ExplSyntaxOff
 
 \newcommand{\aufgabenpunkteA}{\apA}
 \newcommand{\aufgabenpunkteB}{\apB}
 
-\splitap
 
 
 %\show\aufgabenzeile
@@ -458,7 +434,11 @@
 			
 			\unterschrift
 		\else
-			\punkttabelle\hfill\unterschrift
+			\ifnum\naufgaben>0
+				\punkttabelle\hfill\unterschrift
+			\else
+				\punkttabelleC\hfill\unterschrift
+			\fi
 		\fi	
 		
 	\fi

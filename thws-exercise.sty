@@ -1,0 +1,19 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{_style/thws-exercise}[2026/12/05 THWS-Uebungsblaetter]
+
+\RequirePackage{_style/thws-paper-addons}
+\RequirePackage{_style/thws-bibliography}
+
+\renewcommand{\footcite}[1]{%
+  \footnote{\citeauthor{#1}, \mkbibemph{\citetitle{#1}} (\citeyear{#1})}%
+}
+
+% Optionale Punktangaben aus älteren Übungen werden nur gedruckt.
+\newcounter{aufgabe}
+\newcounter{teilaufgabe}
+\NewDocumentCommand{\aufgabe}{o o}{%
+  \thwsTaskHeading{#1}{%
+    \IfNoValueF{#2}{\IfBlankF{#2}{}{\ [#2\ \ifdefined\isenglish Points\else Punkte\fi]}}%
+  }%
+}
+\NewDocumentCommand{\teilaufgabe}{+m o}{\thwsSubtask{#1}{#2}}

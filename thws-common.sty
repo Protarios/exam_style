@@ -1,0 +1,680 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{_style/thws-common}[2026/12/05 Gemeinsame THWS-Inhaltsbefehle]
+
+\RequirePackage{amsmath,amsfonts}
+\RequirePackage{tikz,pgfkeys,adjustbox}
+\usetikzlibrary{arrows.meta}
+\RequirePackage{cancel,censor}
+\RequirePackage[normalem,normalbf]{ulem}
+\RequirePackage[most]{tcolorbox}
+
+% ============================================================
+% Definitionsen für Code Listings
+% ============================================================
+
+% Python: Listings, Inline-Code und Konsole
+\input{_style/codestyle_python}
+% Terminal: hell/dunkel, Ein- und Ausgaben
+\input{_style/codestyle_terminal}
+% C++: Listings und Inline-Code
+\input{_style/codestyle_cpp}
+
+% ==============================================
+% Modusschalter
+% ==============================================
+\newif\ifaufnahmen
+\aufnahmenfalse
+
+\newif\ifremarked
+\remarkedfalse
+
+
+% ==============================================
+% Inhalte zwischenspeichern
+% ==============================================
+\newcommand{\script}[1]{%
+	\def\aufnahmeScript{#1}%
+	\ignorespaces
+}
+
+\newcommand{\lueckentext}[1]{%
+	\def\aufnahmeLuecke{#1}%
+	\ignorespaces
+}
+
+\newcommand{\remarks}[1]{%
+	\def\aufnahmeRemarks{#1}%
+	\ignorespaces
+}
+
+
+% ==============================================
+% Umgebung aufnahme
+% ==============================================
+\newenvironment{aufnahme}{%
+	\begingroup
+	% Alle Inhalte zunächst als nicht vorhanden
+	% markieren
+	\let\aufnahmeScript\relax
+	\let\aufnahmeLuecke\relax
+	\let\aufnahmeRemarks\relax
+	\ignorespaces
+}{%
+	% Ausgabe nach Priorität
+	\ifremarked
+		% remarks > script > lueckentext
+		\ifx\aufnahmeRemarks\relax
+			\ifx\aufnahmeScript\relax
+				\ifx\aufnahmeLuecke\relax
+				\else
+					\aufnahmeLuecke
+				\fi
+			\else
+				\aufnahmeScript
+			\fi
+		\else
+			\aufnahmeRemarks
+		\fi
+	\else
+		\ifaufnahmen
+			% script > lueckentext > remarks
+			\ifx\aufnahmeScript\relax
+				\ifx\aufnahmeLuecke\relax
+					\ifx\aufnahmeRemarks\relax
+					\else
+						\aufnahmeRemarks
+					\fi
+				\else
+					\aufnahmeLuecke
+				\fi
+			\else
+				\aufnahmeScript
+			\fi
+		\else
+		% lueckentext > script > remarks
+		\ifx\aufnahmeLuecke\relax
+			\ifx\aufnahmeScript\relax
+				\ifx\aufnahmeRemarks\relax
+				\else
+					\aufnahmeRemarks
+				\fi
+				\else
+					\aufnahmeScript
+				\fi
+			\else
+				\aufnahmeLuecke
+			\fi
+		\fi
+	\fi
+	\endgroup
+	\ignorespacesafterend
+}
+
+
+% Der Befehl mit optionalem zweiten Argument: \auditorium[Lücke]{Skript/Dozent}
+\newcommand{\textluecke}[2][]{%
+	\ifremarked
+		#2% Das obligatorische Argument (Dozent) wird bei Aufnahmen gedruckt
+	\else
+		\ifaufnahmen
+			#2% Das obligatorische Argument (Dozent) wird bei Aufnahmen gedruckt
+		\else
+			#1% Das optionale Argument (Standard: leer) wird im Lückentext gedruckt
+		\fi
+	\fi
+	\ignorespaces
+}
+
+
+%\newcommand{\textlueckeUl}[1]{%
+%	\ifaufnahmen
+%	#1% Dozent sieht den echten Text
+%	\else
+%	\uline{\phantom{#1}}% Student sieht nur die exakt passende Unterstreichung
+%	\fi
+%%	\ignorespaces
+%}
+
+% Falls das Paket censor genutzt wird, schaltet dies die Lücken global an/aus:
+% \censorruledepth{0pt} % Justierung der Linienhöhe falls nötig
+
+% Grundkonfiguration (Unterstreichung statt schwarzer Balken)
+\censorruledepth -0.5ex
+\censorruleheight 0.1ex
+
+% Globale Standardwerte
+\newlength{\standardmindestbreite}
+\setlength{\standardmindestbreite}{2.0cm}
+
+% Syntax: \textlueckeUl[Mindestbreite]{Text}
+\NewDocumentCommand{\textlueckeUl}{O{\standardmindestbreite} m}{%
+	\ifremarked
+		#2% Dozent sieht den echten Text
+	\else
+		\ifaufnahmen
+			#2% Dozent sieht den echten Text
+		\else
+			\sbox0{#2}%
+			\ifdim\wd0<#1\relax
+				\underline{\makebox[#1]{}}% Feste Mindestbreite für ultrakurze Wörter
+			\else
+				% Keine Streckungs-Experimente mehr.
+				% Censor führt das originale xblackout aus, das perfekt umbricht.
+				\xblackout{#2}%
+			\fi
+		\fi
+	\fi
+%	\ignorespaces
+}
+
+\usepackage{dashundergaps} 
+
+% Konfiguration über die universelle, ältere und neuere Syntax
+%\dashundergapssetup{
+%	teacher-mode=false,    % Standardmäßig wird die Lücke für Studenten erzeugt
+%	gap-widen=true,         % Aktiviert das automatische Breiter-Werden der Linie
+%	gap-extend-percent=40,  % 40% Aufschlag für studentische Handschrift
+%	gap-mode=phantom        % Aktiviert den stabilen, leeren Phantom-Modus (behebt Dimension too large)
+%}
+%
+%% Die automatische Lücken-Nummerierung vollständig im Keim ersticken,
+%% um jeglichen internen Beamer-Registerüberlauf zu verhindern.
+%\renewcommand{\thegapnumber}{} 
+%\dashundergapssetup{gap-number-format = {}}
+%
+%% Syntax: \textlueckeUl[Zusatzpuffer für extrem kurze Wörter]{Text}
+%\NewDocumentCommand{\textlueckeUl}{O{0.5em} m}{%
+%	\ifaufnahmen
+%	#2% Dozent sieht den echten Text
+%	\else
+%	% \gap* (mit Sternchen) unterdrückt unerwünschte Paket-Marker.
+%	% Wir umgeben die Linie mit einem kleinen Puffer (\hspace) für maximale Sicherheit.
+%	\hspace{#1}\gap*[u]{#2}\hspace{#1}% Das [u] erzwingt direkt beim Aufruf die Unterstreichung
+%	\fi
+%	\ignorespaces
+%}
+
+
+% Zentraler Style für die Inline-Box
+\tcbset{
+	lueckenstyle/.style={
+		on line,
+		arc=2pt,                % Leicht abgerundete Ecken
+%		outer arc=0pt,          % Verhindert dicke, doppelte Eckenradien
+		boxrule=0.5pt,          % <- Setzt den Rahmen auf eine feine Standard-Dicke
+		boxsep=0pt,             % Kein extra Abstand nach außen
+		left=3pt, right=3pt,    % Minimaler Innenabstand links/rechts
+		top=2pt, bottom=2pt,    % Minimaler Innenabstand oben/unten
+%		colback=red!10,         % Hintergrundfarbe für Dozent (z.B. hellrot)
+%		colframe=red!60,        % Rahmenfarbe für Dozent
+		colframe=black,        % Rahmenfarbe für Dozent
+		baseline=-0.4ex          % Richtet die Box perfekt an der Text-Grundlinie aus
+	}
+}
+
+% \auditoriumBox[Optionaler Studenten-Inhalt]{Dozenten-Inhalt}
+\newcommand{\textlueckeBox}[2][]{%
+	\ifremarked
+		\tcbox[lueckenstyle]{#2}% Dozent sieht den echten Text in der Box
+	\else
+		\ifaufnahmen
+			\tcbox[lueckenstyle]{#2}% Dozent sieht den echten Text in der Box
+		\else
+			\if\relax\detokenize{#1}\relax
+				% Wenn KEIN optionaler Text angegeben wurde:
+				% Der Rahmen bleibt sichtbar, das Wort wird im Inneren per \phantom unsichtbar.
+				% Optional: colback=white hinzufügen, falls die Box für Studenten weiß sein soll.
+				\tcbox[lueckenstyle]{\phantom{#2}}% 
+			\else
+				% Wenn ein alternativer Text für Studenten angegeben wurde:
+				\tcbox[lueckenstyle]{#1}%
+			\fi
+		\fi
+	\fi
+%	\ignorespaces
+}
+
+%---------------------------------------------------------------------------------------
+% Better \dot
+
+\usepackage{accents}
+\makeatletter
+\newcommand{\sdotabove}{%
+	\hbox{\fontfamily{lmr}\fontsize{.5\dimexpr(\f@size pt)}{0}\selectfont$\,\bullet$}}
+\DeclareRobustCommand{\mathdotabove}{\accentset{\sdotabove}}
+\newcommand{\sdotdotabove}{%
+	\hbox{\fontfamily{lmr}\fontsize{.5\dimexpr(\f@size pt)}{0}\selectfont$\,\bullet\hspace{-0.25ex}\bullet$}}
+\DeclareRobustCommand{\mathdotdotabove}{\accentset{\sdotdotabove}}
+\makeatother
+
+% --- cancel Paket (Streichlinien) ---
+% --- LEGACY - zu entfernen, ersetzt durch \mycancel -----
+\newcommand{\rcancel}[1]{%
+	{\renewcommand{\CancelColor}{\color{red}}\cancel{#1}}%
+}
+
+% --- LEGACY - zu entfernen, ersetzt durch \mycancel[color=blue] -----
+\newcommand{\blcancel}[1]{%
+	{\renewcommand{\CancelColor}{\color{blue}}\cancel{#1}}%
+}
+\newcommand{\rxcancel}[1]{%
+	{\renewcommand{\CancelColor}{\color{red}}\xcancel{#1}}%
+}
+\newcommand{\blxcancel}[1]{%
+	{\renewcommand{\CancelColor}{\color{blue}}\xcancel{#1}}%
+}
+
+
+% --- LEGACY - zu entfernen, ersetzt durch \mycancel{}[=0] -----
+\newcommand{\rcanceln}[1]{%
+	{% Gruppe öffnen, um die Änderung zu isolieren
+		\renewcommand{\CancelColor}{\color{red}}% Nur der Streichstrich wird rot
+		\overset{\textcolor{red}{\scriptscriptstyle =0}}{\cancel{#1}}% Text bleibt unberührt, =0 wird rot
+	}% Gruppe schließen
+}
+
+% --- ulem Paket (Unterstreichungen) ---
+% --- LEGACY - zu entfernen, ersetzt durch \myuline und \myuline[color=blue] -----
+\newcommand{\ruline}[1]{\textcolor{red}{\uline{\textcolor{black}{#1}}}}
+\newcommand{\buline}[1]{\textcolor{blue}{\uline{\textcolor{black}{#1}}}}
+
+% Syntax: \mycancel[color=red]{inhalt}[text darüber]
+% Syntax: \myxcancel[color=red]{inhalt}[text darüber]
+
+
+% Schlüssel-Definition für die Farbe
+\pgfkeys{
+	/mycancel/.is family, /mycancel,
+	color/.estore in = \mycancelColor,
+	color = red % Standardfarbe ist rot
+}
+
+% ========================================================
+% VANIANTE 1: Für MATHEMATIK über dem Pfeil (Standard)
+% ========================================================
+\NewDocumentCommand{\mycancel}{O{} m o}{%
+	\pgfkeys{/mycancel, #1}%
+	{%
+		\renewcommand{\CancelColor}{\color{\mycancelColor}}%
+		\IfValueTF{#3}{%
+			\overset{\textcolor{\mycancelColor}{\scriptscriptstyle #3}}{\cancel{#2}}%
+		}{%
+			\cancel{#2}%
+		}%
+	}%
+}
+
+\NewDocumentCommand{\myxcancel}{O{} m o}{%
+	\pgfkeys{/mycancel, #1}%
+	{% 
+		\renewcommand{\CancelColor}{\color{\mycancelColor}}%
+		\IfValueTF{#3}{%
+			\overset{\textcolor{\mycancelColor}{\scriptscriptstyle #3}}{\xcancel{#2}}%
+		}{%
+			\xcancel{#2}%
+		}%
+	}%
+}
+
+% ========================================================
+% VARIANTE 2: Für REINEN TEXT über dem Pfeil
+% ========================================================
+\NewDocumentCommand{\mycanceltext}{O{} m o}{%
+	\pgfkeys{/mycancel, #1}%
+	{%
+		\renewcommand{\CancelColor}{\color{\mycancelColor}}%
+		\IfValueTF{#3}{%
+			\overset{\textcolor{\mycancelColor}{\scriptscriptstyle \text{#3}}}{\cancel{#2}}%
+		}{%
+			\cancel{#2}%
+		}%
+	}%
+}
+
+\NewDocumentCommand{\myxcanceltext}{O{} m o}{%
+	\pgfkeys{/mycancel, #1}%
+	{% 
+		\renewcommand{\CancelColor}{\color{\mycancelColor}}%
+		\IfValueTF{#3}{%
+			\overset{\textcolor{\mycancelColor}{\scriptscriptstyle \text{#3}}}{\xcancel{#2}}%
+		}{%
+			\xcancel{#2}%
+		}%
+	}%
+}
+
+% ========================================================
+% UNTERSTREICHUNG (mit optionaler Farbe)
+% ========================================================
+\NewDocumentCommand{\myuline}{O{} m}{%
+	\pgfkeys{/mycancel, #1}% Farbe einlesen
+	\bgroup\markoverwith{\textcolor{\mycancelColor}{\rule[-0.5ex]{2pt}{0.4pt}}}\ULon{#2}%
+}
+
+\NewDocumentCommand{\myuuline}{O{} m}{%
+	\pgfkeys{/mycancel, #1}% Farbe einlesen
+	\bgroup\markoverwith{%
+		\leavevmode\textcolor{\mycancelColor}{%
+			% \lower 0.5ex schiebt die beiden Linien auf die perfekte Höhe nach unten
+			\lower 0.5ex\vbox{\hrule width 2pt height 0.4pt \kern 1.0pt \hrule width 2pt height 0.4pt}%
+		}%
+	}\ULon{#2}%
+}
+
+% Kapitel- und TikZ-Inputs haben getrennte Befehle für po4a.
+\newcommand{\inputchapter}[1]{%
+	\input{#1}%
+}
+
+\pgfkeys{
+	/inputtikz/.is family,
+	/inputtikz,
+	width/.initial=\textwidth,
+	valign/.initial=b,
+}
+
+\newcommand{\inputtikz}[2][]{%
+	\pgfkeys{/inputtikz,#1}%
+	\adjustbox{
+		width=\pgfkeysvalueof{/inputtikz/width},
+		valign=\pgfkeysvalueof{/inputtikz/valign}
+	}{%
+		\input{#2}%
+	}%
+}
+
+%\inputtikz[
+%	width=.8\textwidth
+%]{tikz/regelkreis}
+
+\newcommand{\DownRightArrow}{%
+	\tikz[baseline=-0.5ex]{
+		\draw[->] (0,0.25) -- (0,0) -- (0.3,0);
+	}%
+}
+
+\newcommand{\LongDownRightArrow}{%
+	\tikz[baseline=-0.5ex]{
+		\draw[->] (0,0.7) -- (0,0) -- (0.3,0);
+	}%
+}
+
+\newcommand{\LargeDownRightArrow}{%
+	\tikz[baseline=-0.5ex]{
+		\draw[->] (0,0.5) -- (0,0) -- (0.6,0);
+	}%
+}
+
+% Laplace-Transformationspfad (Kreis links leer, rechts voll)
+\newcommand{\LapArrow}{\mathrel{\circ\relbar\joinrel\multimap}} 
+
+% Alternativ als kompakter Standard-Pfeil (Sehr beliebt in Skripten)
+\newcommand{\laplacePfeil}{\mathrel{\circ\mkern-6mu-\mkern-7mu\bullet}}
+\newcommand{\laplaceRueckPfeil}{\mathrel{\bullet\mkern-6mu-\mkern-7mu\circ}}
+\newcommand{\vlaplace}{\begin{tikzpicture}[baseline=(X.base)] 
+		\node (X) at (0,0.1) {}; 
+		\draw[thick, o-*] (0,0.35) -- (0,-0.15); 
+\end{tikzpicture}}
+\newcommand{\vRuecklaplace}{\begin{tikzpicture}[baseline=(X.base)] 
+		\node (X) at (0,0.1) {}; 
+		\draw[thick, *-o] (0,0.35) -- (0,-0.15); 
+\end{tikzpicture}}
+
+\newcommand{\fourierPfeil}{\mathrel{\vbox{\offinterlineskip\ialign{\hfil##\hfil\cr$\scriptscriptstyle \mathcal{F}$\cr\noalign{\kern-0.3ex}$\circ\mkern-6mu-\mkern-7mu\bullet$\cr}}}}
+\newcommand{\fourierRueckPfeil}{\mathrel{\vbox{\offinterlineskip\ialign{\hfil##\hfil\cr$\scriptscriptstyle \mathcal{F}$\cr\noalign{\kern-0.3ex}$\bullet\mkern-6mu-\mkern-7mu\circ$\cr}}}}
+%Alternativ \mathfrak{f}
+
+% --- Z-Transformation (mit tiefersitzendem z) ---
+\newcommand{\zPfeil}{\mathrel{\vbox{\offinterlineskip\ialign{\hfil##\hfil\cr$\scriptscriptstyle \mathcal{Z}$\cr\noalign{\kern-0.3ex}$\circ\mkern-6mu-\mkern-7mu\bullet$\cr}}}}
+\newcommand{\zRueckPfeil}{\mathrel{\vbox{\offinterlineskip\ialign{\hfil##\hfil\cr$\scriptscriptstyle \mathfrak{Z}$\cr\noalign{\kern-0.3ex}$\bullet\mkern-6mu-\mkern-7mu\circ$\cr}}}}
+
+%%Alternativer Pfeil
+%%\usetikzlibrary{intersections} % Deine bestehende Bibliothek
+%
+%% --- Fourier-Transformation ---
+%\newcommand{\fourierPfeil}{%
+%	\mathrel{\tikz[baseline=-0.6ex]{
+%			\draw[line width=0.075em] (0,0) -- (1.5em,0);
+%			\draw[fill=white, line width=0.075em] (0,0) circle (0.22ex);
+%			\draw[fill=black] (1.5em,0) circle (0.26ex);
+%			\node[anchor=baseline, inner sep=0pt, outer sep=0pt] at (0.75em, 0.45ex) {$\scriptscriptstyle f$};
+%	}}%
+%}
+%
+%\newcommand{\fourierRueckPfeil}{%
+%	\mathrel{\tikz[baseline=-0.6ex]{
+%			\draw[line width=0.075em] (0,0) -- (1.5em,0);
+%			\draw[fill=black] (0,0) circle (0.26ex);
+%			\draw[fill=white, line width=0.075em] (1.5em,0) circle (0.22ex);
+%			\node[anchor=baseline, inner sep=0pt, outer sep=0pt] at (0.75em, 0.45ex) {$\scriptscriptstyle f$};
+%	}}%
+%}
+
+% Hier definieren wir den neuen, kurzen Befehl \roterpfeil
+%\newcommand{\roterpfeil}[1]{\overset{\color{red}\downarrow}{#1}}
+\newcommand{\roterpfeilo}[1]{\overset{{\color{red}\downarrow}}{#1}}
+
+% Befehl für schrägen roten Pfeil von oben rechts
+\newcommand{\roterpfeil}[1]{%
+	\begin{tikzpicture}[baseline=(X.base), remember picture]%
+		\node[inner sep=0pt] (X) {$#1$};%
+		\draw[overlay, ->, >=stealth, red, thick] (X.north) ++(0.25,0.325) -- (X.north);%
+	\end{tikzpicture}%
+}
+
+\newcommand{\roterpfeilr}[1]{%
+	\begin{tikzpicture}[baseline=(X.base), remember picture]%
+		\node[inner sep=0pt] (X) {$#1$};%
+		\draw[overlay, ->, >=stealth, red, thick] (X.north east) ++(0.25,0.325) -- (X.north east);%
+	\end{tikzpicture}%
+}
+
+\newcommand{\roterhaken}[1]{%
+	\begin{tikzpicture}[baseline=(X.base), remember picture]%
+		\node[inner sep=0pt] (X) {$#1$};%
+		\draw[overlay, red, thick]
+		(X.north) ++(-0.09,0.13)
+		-- ++(0.09,-0.08)
+		-- ++(0.16,0.23);
+	\end{tikzpicture}%
+}
+
+\newcommand{\rotesfragezeichen}[1]{%
+	\begin{tikzpicture}[baseline=(X.base), remember picture]%
+		\node[inner sep=0pt] (X) {$#1$};%
+		% Das rote Fragezeichen wird exakt über der Nord-Kante platziert
+		\node[
+		overlay,
+		red,
+		font=\sffamily\scriptsize, % Fett \bfseries und ohne Serifen für bessere Lesbarkeit
+		inner sep=0pt,
+		yshift=0.15cm            % Verschiebung leicht nach oben
+		] at (X.north) {?};%
+	\end{tikzpicture}%
+}
+
+\newif\ifrahmenoverlay
+\rahmenoverlaytrue
+
+\pgfkeys{
+	/rahmen/.is family,
+	/rahmen,
+	winkel/.initial=-45,
+	distance/.initial=1pt,
+	color/.initial=red,
+	overlay/.is if=rahmenoverlay,
+}
+
+\NewDocumentCommand{\rahmen}{O{} m o}{%
+	\begingroup
+	\pgfkeys{
+		/rahmen/.cd,
+		winkel=45,
+		distance=3pt,
+		color=red,
+		overlay=false,
+		#1
+	}%
+	\edef\rahmenwinkel{\pgfkeysvalueof{/rahmen/winkel}}%
+	\edef\rahmendistance{\pgfkeysvalueof{/rahmen/distance}}%
+	\edef\rahmenfarbe{\pgfkeysvalueof{/rahmen/color}}%
+	\begin{tikzpicture}[baseline=(X.base)]
+		\IfValueTF{#3}{%
+			\ifrahmenoverlay
+			\node[
+			draw=\rahmenfarbe,
+			thick,
+			rounded corners=2pt,
+			inner sep=2pt,
+			pin={
+				[overlay,
+				pin distance=\rahmendistance,
+				font=\scriptsize,
+				color=\rahmenfarbe,
+				inner sep=1pt,
+				pin edge={\rahmenfarbe,thick}]
+				\rahmenwinkel:#3
+			}
+			] (X) {$#2$};
+			\else
+			\node[
+			draw=\rahmenfarbe,
+			thick,
+			rounded corners=2pt,
+			inner sep=2pt,
+			pin={
+				[pin distance=\rahmendistance,
+				font=\scriptsize,
+				color=\rahmenfarbe,
+				inner sep=1pt,
+				pin edge={\rahmenfarbe,thick}]
+				\rahmenwinkel:#3
+			}
+			] (X) {$#2$};
+			\fi
+		}{%
+			\node[
+			draw=\rahmenfarbe,
+%			thick,
+			rounded corners=2pt,
+			inner sep=2pt
+			] (X) {%
+				\ifmmode
+				#2%
+				\else
+				$#2$%
+				\fi
+			};
+		}%
+	\end{tikzpicture}%
+	\endgroup
+}
+
+%\rahmen[overlay=true]{\frac{m}{K_M}}[T]
+%\rahmen[winkel=-45,color=blue]{\frac{m}{K_M}}[T]
+%| Option     | Standardwert | Bedeutung                             |
+%| ---------- | -----------: | ------------------------------------- |
+%| `winkel`   |         `45` | Winkel des Pins                       |
+%| `distance` |        `3pt` | Abstand des Pins vom umrahmten Inhalt |
+%| `color`    |        `red` | Farbe von Rahmen und Pin              |
+%| `overlay`  |      `false` | Pin als Overlay zeichnen              |
+
+%    0 → rechts
+%   90 → direkt oberhalb (oder above)
+%  -90 → direkt unerhalb (oder below)
+%   45 → rechts oben
+%  135 → links oben
+%  -45 → rechts unten
+% -135 → links unten
+
+\newcommand{\tinyscript}{\fontsize{7pt}{8.5pt}\selectfont} %Schritgröße zwischen \scriptsize und \tiny
+
+\newcommand{\symbolBoxS}{\tikz[baseline=-0.8ex]\node[draw, line width=0.6pt, minimum size=1.0em, inner sep=-2pt] {\fontfamily{cmr}\selectfont s};\xspace}
+
+% Grüner Haken
+\newcommand{\tikzCheck}{%
+	\mathrel{\tikz[baseline=-0.3ex, scale=0.25]{
+			\draw[green!70!black, line width=2pt, line join=round, line cap=round]
+			(0,0.3) -- (0.3,0) -- (0.9,0.8);
+	}}%
+}
+
+% Rotes Kreuz (Gegenstück)
+\newcommand{\tikzCross}{%
+	\mathrel{\tikz[baseline=-0.3ex, scale=0.25]{
+			\draw[red, line width=2pt, line cap=round]
+			(0.1,0.8) -- (0.8,0)
+			(0.1,0)   -- (0.8,0.8);
+	}}%
+}
+
+\newcommand{\tikzLightningArrow}{%
+	\mathrel{\tikz[baseline=-0.3ex, scale=0.25]{
+			\draw[
+		red,
+		line width=1.5pt,
+		line join=round,
+		line cap=round,
+		-{Stealth[length=5.0pt, width=5.0pt]} % Exakte Kontrolle über Länge und Breite der Spitze
+		]
+		(0.6, 0.9) -- (0.1, 0.4) -- (0.5, 0.4) -- (-0.4,-0.6);
+	}}%
+}
+
+\newcommand{\systemarrow}{%
+	\begin{tikzpicture}
+		\path[use as bounding box] (0,-0.8) rectangle (0,0.1);
+		\draw[
+		draw={rgb,255:red,185;green,197;blue,226},
+		line width=0.5cm,
+		-{Triangle[width=1.0cm,length=0.6cm]}
+		] (0,0.2) -- (0,-1.0);
+	\end{tikzpicture}
+}
+
+\newcommand{\smallsystemarrow}{%
+	\begin{tikzpicture}
+		\path[use as bounding box] (0,-0.6) rectangle (0,0.1);
+		\draw[
+		draw={blue!60!green},
+		line width=0.4cm,
+		-{Triangle[width=0.8cm,length=0.4cm]}
+		] (0,0.2) -- (0,-0.6);
+	\end{tikzpicture}
+}
+
+\newcommand{\leftsystemarrow}{%
+	\begin{tikzpicture}
+		\path[use as bounding box] (-1.0,0) rectangle (0.8,0);
+		\draw[
+		draw={rgb,255:red,185;green,197;blue,226},
+		line width=0.5cm,
+		-{Triangle[width=1.0cm,length=0.6cm]}
+		] (0.2,0) -- (-1.0,0);
+	\end{tikzpicture}
+}
+
+\newcommand{\rightsystemarrow}{%
+	\begin{tikzpicture}
+		\path[use as bounding box] (0,0) rectangle (1.2,0);
+		\draw[
+		draw={rgb,255:red,185;green,197;blue,226},
+		line width=0.5cm,
+		-{Triangle[width=1.0cm,length=0.6cm]}
+		] (0,0) -- (1.2,0);
+	\end{tikzpicture}
+}
+
+\newsavebox{\hochrunterpfeil}
+% Pfeil in der Box speichern
+\sbox{\hochrunterpfeil}{%
+	\begin{tikzpicture}[baseline=(current bounding box.center)]
+		\draw[line width=1.5pt, fill=white, join=miter]
+		(0, 1.4) -- (0.75, 0.65) -- (0.35, 0.65)
+		-- (0.35, -0.65)
+		-- (0.75, -0.65) -- (0, -1.4)
+		-- (-0.75, -0.65) -- (-0.35, -0.65)
+		-- (-0.35, 0.65)
+		-- (-0.75, 0.65) -- cycle;
+	\end{tikzpicture}%
+}

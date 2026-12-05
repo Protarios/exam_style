@@ -1,0 +1,23 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{_style/thws-bibliography}[2026/12/05 THWS Literatur]
+\RequirePackage[
+  backend=biber,
+  giveninits=true,
+  maxcitenames=2,
+  maxbibnames=99,
+  uniquename=init,
+  url=false,
+  style=numeric,
+  citestyle=numeric
+]{biblatex}
+
+% Labeldatum aus vorhandenen Datenfeldern ableiten.
+\DeclareLabeldate{%
+  \field{date}
+  \field{year}
+  \field{eventdate}
+  \field{origdate}
+  \field{urldate}
+}
+\setlength\bibitemsep{3mm}
+\renewcommand{\bibfont}{\normalfont\scriptsize}

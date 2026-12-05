@@ -1,0 +1,302 @@
+% color def
+\usepackage{color}
+\definecolor{darkred}{rgb}{0.6,0.0,0.0}
+\definecolor{darkgreen}{rgb}{0,0.50,0}
+\definecolor{lightblue}{rgb}{0.0,0.42,0.91}
+\definecolor{orange}{rgb}{0.99,0.48,0.13}
+\definecolor{grass}{rgb}{0.18,0.80,0.18}
+\definecolor{pink}{rgb}{0.97,0.15,0.45}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.95}
+
+% listings
+\usepackage{listings}
+\usepackage{lstautogobble}
+
+% General Setting of listings
+\lstset{
+	autogobble=true,
+	xleftmargin=1em,
+	aboveskip=1em,
+	breaklines=true,
+	breakatwhitespace=false,
+	abovecaptionskip=-6pt,
+	captionpos=b,
+	escapeinside={\%*}{*)},
+	frame=single,
+	numbers=left,
+	numbersep=6pt,
+	numberstyle=\tiny,
+	showspaces=false,                
+	showstringspaces=false,
+	showtabs=false,
+	tabsize=2,
+	literate=
+	{á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+	{Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+	{à}{{\`a}}1 {è}{{\`e}}1 {ì}{{\`i}}1 {ò}{{\`o}}1 {ù}{{\`u}}1
+	{À}{{\`A}}1 {È}{{\`E}}1 {Ì}{{\`I}}1 {Ò}{{\`O}}1 {Ù}{{\`U}}1
+	{ä}{{\"a}}1 {ë}{{\"e}}1 {ï}{{\"i}}1 {ö}{{\"o}}1 {ü}{{\"u}}1
+	{Ä}{{\"A}}1 {Ë}{{\"E}}1 {Ï}{{\"I}}1 {Ö}{{\"O}}1 {Ü}{{\"U}}1
+	{â}{{\^a}}1 {ê}{{\^e}}1 {î}{{\^i}}1 {ô}{{\^o}}1 {û}{{\^u}}1
+	{Â}{{\^A}}1 {Ê}{{\^E}}1 {Î}{{\^I}}1 {Ô}{{\^O}}1 {Û}{{\^U}}1
+	{ã}{{\~a}}1 {ẽ}{{\~e}}1 {ĩ}{{\~i}}1 {õ}{{\~o}}1 {ũ}{{\~u}}1
+	{Ã}{{\~A}}1 {Ẽ}{{\~E}}1 {Ĩ}{{\~I}}1 {Õ}{{\~O}}1 {Ũ}{{\~U}}1
+	{œ}{{\oe}}1 {Œ}{{\OE}}1 {æ}{{\ae}}1 {Æ}{{\AE}}1 {ß}{{\ss}}1
+	{ű}{{\H{u}}}1 {Ű}{{\H{U}}}1 {ő}{{\H{o}}}1 {Ő}{{\H{O}}}1
+	{ç}{{\c c}}1 {Ç}{{\c C}}1 {ø}{{\o}}1 {Ø}{{\O}}1 {å}{{\r a}}1 {Å}{{\r A}}1
+	{€}{{\euro}}1 {£}{{\pounds}}1 {«}{{\guillemotleft}}1
+	{»}{{\guillemotright}}1 {ñ}{{\~n}}1 {Ñ}{{\~N}}1 {¿}{{?`}}1 {¡}{{!`}}1 
+}
+% 0. Basic Color Theme
+\lstdefinestyle{colored}{ %
+	basicstyle=\ttfamily,
+	backgroundcolor=\color{white},
+	commentstyle=\color{green}\itshape,
+	keywordstyle=\color{blue}\bfseries\itshape,
+	stringstyle=\color{red},
+}
+% 1. General Python Keywords List
+\lstdefinelanguage{PythonPlus}[]{Python}{
+	morekeywords=[1]{,as,assert,warnings,nonlocal,with,yield,self,True,False,None,} % Python builtin
+	morekeywords=[2]{,__init__,__add__,__mul__,__div__,__sub__,__call__,__getitem__,__setitem__,__eq__,__ne__,__nonzero__,__rmul__,__radd__,__repr__,__str__,__get__,__truediv__,__pow__,__name__,__future__,__all__,}, % magic methods
+	morekeywords=[3]{,object,type,isinstance,copy,deepcopy,zip,enumerate,reversed,list,set,len,dict,tuple,range,xrange,append,execfile,real,imag,reduce,str,repr,}, % common functions
+	morekeywords=[4]{,Exception,NameError,IndexError,SyntaxError,TypeError,ValueError,OverflowError,ZeroDivisionError,}, % errors
+	morekeywords=[5]{,ode,fsolve,sqrt,exp,sin,cos,arctan,arctan2,arccos,pi, array,norm,solve,dot,arange,isscalar,max,sum,flatten,shape,reshape,find,any,all,abs,plot,linspace,legend,quad,polyval,polyfit,hstack,concatenate,vstack,column_stack,empty,zeros,ones,rand,vander,grid,pcolor,eig,eigs,eigvals,svd,qr,tan,det,logspace,roll,min,mean,cumsum,cumprod,diff,vectorize,lstsq,cla,eye,xlabel,ylabel,squeeze,}, % numpy / math
+}
+% 2. New Language based on Python
+\lstdefinelanguage{PyBrIM}[]{PythonPlus}{
+	emph={d,E,a,Fc28,Fy,Fu,D,des,supplier,Material,Rectangle,PyElmt},
+}
+% 3. Extended themes
+\lstdefinestyle{colorEX}{
+	basicstyle=\ttfamily\small,%\scriptsize,
+	backgroundcolor=\color{backcolour},
+	commentstyle=\color{darkgreen}\slshape,
+	keywordstyle=\color{blue}\bfseries\itshape,
+	keywordstyle=[2]\color{blue}\bfseries,
+	keywordstyle=[3]\color{grass},
+	keywordstyle=[4]\color{red},
+	keywordstyle=[5]\color{orange},
+	stringstyle=\color{darkred},
+	emphstyle=\color{pink}\underbar,
+}
+
+\lstdefinestyle{colorBlack}{
+	basicstyle=\color{white}\ttfamily\scriptsize,
+	backgroundcolor=\color{black},
+	commentstyle=\color{white}\slshape,
+	keywordstyle=\color{white}\bfseries\itshape,
+	stringstyle=\color{white},
+	emphstyle=\color{white}\underbar,
+}
+
+% ------------------------------------------------------------
+% Python console
+% ------------------------------------------------------------
+
+\usepackage[most]{tcolorbox}
+
+% 4. Console colors
+\definecolor{consoleback}{RGB}{35,38,39}
+\definecolor{consoleblue}{RGB}{155,89,182}
+\definecolor{consolekeygreen}{RGB}{27, 172, 143}
+\definecolor{consolestringgreen}{RGB}{20, 179, 25}
+
+% 5. Python Console Input Theme
+\lstdefinestyle{pythonconsoleinput}{
+	basicstyle=\color{white}\ttfamily\scriptsize,
+%	backgroundcolor=\color{consoleback},
+	backgroundcolor=\color{black},
+	commentstyle=\color{darkgreen}\slshape,
+	keywordstyle=\color{consolekeygreen}\bfseries\itshape,
+	keywordstyle=[2]\color{blue}\bfseries,
+	keywordstyle=[3]\color{grass},
+	keywordstyle=[4]\color{red},
+	keywordstyle=[5]\color{orange},
+	stringstyle=\color{consolestringgreen},
+	emphstyle=\color{pink}\underbar,
+}
+
+
+% 6. Python Console output theme
+\lstdefinestyle{pythonconsoleoutput}{
+	basicstyle=\color{white}\ttfamily\scriptsize,
+	columns=fullflexible,
+	keepspaces=true,
+	showstringspaces=false,
+	breaklines=true,
+}
+
+
+% 7. Python Code Environment
+\lstnewenvironment{pycode}[1][]
+{
+	\vspace{8pt}%
+	\begingroup
+	\hyphenpenalty=0
+	\exhyphenpenalty=0
+	\lstset{
+		language=PythonPlus,
+		style=colorEX,
+		autogobble=true,
+		aboveskip=5pt,
+		belowskip=5pt,
+		keepspaces=true,
+		breaklines=true,
+		#1
+	}
+}
+{
+	\endgroup
+}
+
+\newtcbox{\pythoninline}[1][]{%
+	on line,
+	arc=2pt,                % Leicht abgerundete Ecken
+	colback=backcolour,       % Hintergrundfarbe
+	colframe=backcolour,      % Rahmenfarbe
+	boxrule=0pt,            % Kein extra dicker Rahmen
+	boxsep=0pt,             % Kein Standard-Abstand
+	left=2pt, right=2pt,    % Minimaler Abstand links/rechts für Lesbarkeit
+	top=3pt, bottom=1pt,    % Minimaler Abstand oben/unten (verhindert das Überlappen)
+	baseline=2pt,           % Richtet die Box an der Text-Baseline aus
+	#1
+}
+
+
+\newcommand{\py}[1]{%
+	\pythoninline{%
+		{\color{consoleblue}\scriptsize>\,}%
+		\lstinline[language=PythonPlus,style=colorEX,autogobble=false]{#1}%
+	}%
+}
+
+\newcommand{\pyinline}[1]{%
+	\pythoninline{%
+		\lstinline[language=PythonPlus,style=colorEX,autogobble=false]{#1}%
+	}%
+}
+
+% 7. Black Console Main Environment
+\newtcolorbox{pyconsole}{
+	colback=black,
+	colframe=black,
+	boxrule=0pt,
+	left=6pt,
+	right=6pt,
+	top=5pt,
+	bottom=5pt,
+	boxsep=0pt,
+	before skip=2pt,
+	after skip=13pt,
+}
+
+% 8. Single Python Input command
+\newcommand{\pyin}[1]{%
+	{\scriptsize
+		\lstinline[
+		language=PythonPlus,
+		style=pythonconsoleinput,
+		autogobble=false,
+		literate=
+		{á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+		{Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+		{à}{{\`a}}1 {è}{{\`e}}1 {ì}{{\`i}}1 {ò}{{\`o}}1 {ù}{{\`u}}1
+		{À}{{\`A}}1 {È}{{\`E}}1 {Ì}{{\`I}}1 {Ò}{{\`O}}1 {Ù}{{\`U}}1
+		{ä}{{\"a}}1 {ë}{{\"e}}1 {ï}{{\"i}}1 {ö}{{\"o}}1 {ü}{{\"u}}1
+		{Ä}{{\"A}}1 {Ë}{{\"E}}1 {Ï}{{\"I}}1 {Ö}{{\"O}}1 {Ü}{{\"U}}1
+		{â}{{\^a}}1 {ê}{{\^e}}1 {î}{{\^i}}1 {ô}{{\^o}}1 {û}{{\^u}}1
+		{Â}{{\^A}}1 {Ê}{{\^E}}1 {Î}{{\^I}}1 {Ô}{{\^O}}1 {Û}{{\^U}}1
+		{ã}{{\~a}}1 {ẽ}{{\~e}}1 {ĩ}{{\~i}}1 {õ}{{\~o}}1 {ũ}{{\~u}}1
+		{Ã}{{\~A}}1 {Ẽ}{{\~E}}1 {Ĩ}{{\~I}}1 {Õ}{{\~O}}1 {Ũ}{{\~U}}1
+		{œ}{{\oe}}1 {Œ}{{\OE}}1 {æ}{{\ae}}1 {Æ}{{\AE}}1 {ß}{{\ss}}1
+		{ű}{{\H{u}}}1 {Ű}{{\H{U}}}1 {ő}{{\H{o}}}1 {Ő}{{\H{O}}}1
+		{ç}{{\c c}}1 {Ç}{{\c C}}1 {ø}{{\o}}1 {Ø}{{\O}}1 {å}{{\r a}}1 {Å}{{\r A}}1
+		{€}{{\euro}}1 {£}{{\pounds}}1 {«}{{\guillemotleft}}1
+		{»}{{\guillemotright}}1 {ñ}{{\~n}}1 {Ñ}{{\~N}}1 {¿}{{?`}}1 {¡}{{!`}}1 
+		{>>>}{{\textcolor{consoleblue}{>\vspace{0em}>\vspace{0em}>}}}3
+		]{>>>}%
+		\hspace{0.5em}%
+	}%
+	\lstinline[
+	language=PythonPlus,
+	style=pythonconsoleinput,
+	autogobble=false
+	]{#1}%
+	\par
+}
+
+% 9. Single Python-Continuation command
+\newcommand{\pycont}[1]{%
+	\vspace{-4pt}%
+	{\color{consoleblue}...\hspace{0.5em}}%
+	\lstinline[
+	language=PythonPlus,
+	style=pythonconsoleinput,
+	autogobble=false
+	]{#1}%
+	\par
+}
+% 10. One Line Console python output command
+\newcommand{\pyout}[1]{%
+	{\color{white}\ttfamily\scriptsize #1}%
+	\par
+}
+
+% 11. Multiline Console python input environment
+\lstnewenvironment{pyinblock}
+{
+	\begingroup
+	\hyphenpenalty=0
+	\exhyphenpenalty=0
+	\lstset{
+		language=PythonPlus,
+		style=pythonconsoleinput,
+		autogobble=true,
+		xleftmargin=0pt,
+		aboveskip=0pt,
+		belowskip=0pt,
+		frame=none,
+		numbers=none,
+		literate=
+		{á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+		{Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+		{à}{{\`a}}1 {è}{{\`e}}1 {ì}{{\`i}}1 {ò}{{\`o}}1 {ù}{{\`u}}1
+		{À}{{\`A}}1 {È}{{\`E}}1 {Ì}{{\`I}}1 {Ò}{{\`O}}1 {Ù}{{\`U}}1
+		{ä}{{\"a}}1 {ë}{{\"e}}1 {ï}{{\"i}}1 {ö}{{\"o}}1 {ü}{{\"u}}1
+		{Ä}{{\"A}}1 {Ë}{{\"E}}1 {Ï}{{\"I}}1 {Ö}{{\"O}}1 {Ü}{{\"U}}1
+		{â}{{\^a}}1 {ê}{{\^e}}1 {î}{{\^i}}1 {ô}{{\^o}}1 {û}{{\^u}}1
+		{Â}{{\^A}}1 {Ê}{{\^E}}1 {Î}{{\^I}}1 {Ô}{{\^O}}1 {Û}{{\^U}}1
+		{ã}{{\~a}}1 {ẽ}{{\~e}}1 {ĩ}{{\~i}}1 {õ}{{\~o}}1 {ũ}{{\~u}}1
+		{Ã}{{\~A}}1 {Ẽ}{{\~E}}1 {Ĩ}{{\~I}}1 {Õ}{{\~O}}1 {Ũ}{{\~U}}1
+		{œ}{{\oe}}1 {Œ}{{\OE}}1 {æ}{{\ae}}1 {Æ}{{\AE}}1 {ß}{{\ss}}1
+		{ű}{{\H{u}}}1 {Ű}{{\H{U}}}1 {ő}{{\H{o}}}1 {Ő}{{\H{O}}}1
+		{ç}{{\c c}}1 {Ç}{{\c C}}1 {ø}{{\o}}1 {Ø}{{\O}}1 {å}{{\r a}}1 {Å}{{\r A}}1
+		{€}{{\euro}}1 {£}{{\pounds}}1 {«}{{\guillemotleft}}1
+		{»}{{\guillemotright}}1 {ñ}{{\~n}}1 {Ñ}{{\~N}}1 {¿}{{?`}}1 {¡}{{!`}}1 
+		{>>>}{{\textcolor{consoleblue}{>\vspace{0em}>\vspace{0em}>}}}3
+		{...}{{\textcolor{consoleblue}{...}}}3
+	}
+}
+{
+	\endgroup
+}
+
+% 12. Multiline Console python output environment
+\lstnewenvironment{pyoutblock}
+{
+	\begingroup
+	\hyphenpenalty=0
+	\exhyphenpenalty=0
+	\lstset{
+		style=pythonconsoleoutput,
+		frame=none,
+		xleftmargin=0pt,
+		aboveskip=5pt,
+		belowskip=0pt,
+		numbers=none,
+	}
+}
+{
+	\endgroup
+}
