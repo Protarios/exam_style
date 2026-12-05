@@ -106,6 +106,12 @@
 	}
 }
 
+\NewDocumentCommand{\ppunkt}{O{blue}}{%
+	\tikz[overlay, baseline=-2.5ex]{%
+		\node[text=#1, font=\bfseries\small] {+\checkmark};
+	}
+}
+
 %\NewDocumentCommand{\punkte}{O{red} g}{%
 %	\tikz[overlay, baseline=-2.5ex]{%
 %		\IfNoValueTF{#2}%

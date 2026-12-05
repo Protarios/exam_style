@@ -54,6 +54,7 @@
 \input{_style/betteranswerbox.tex}
 \makeatletter
 
+%Veraltet - Wird Entfernt - jetzt: laplacePfeil
 \newcommand{\blackspoonicon}[1]{%
 	\raisebox{0ex}{%
 		\IfFileExists{Bilder/spoon_blackwhite.pdf}{%
@@ -62,6 +63,7 @@
 	}%
 }
 
+%Veraltet - Wird Entfernt - jetzt: laplacePfeil
 \newcommand{\whitespoonicon}[1]{%
 	\raisebox{0ex}{%
 		\IfFileExists{Bilder/spoon_whiteblack.pdf}{%
@@ -70,6 +72,7 @@
 	}%
 }
 
+%Veraltet - Wird Entfernt - jetzt: laplacePfeil
 \newcommand{\blackwhitespoon}{%
 	\mathrel{%
 		\mathchoice
@@ -80,6 +83,7 @@
 	}%
 }
 
+%Veraltet - Wird Entfernt - jetzt: laplacePfeil
 \newcommand{\whiteblackspoon}{%
 	\mathrel{%
 		\mathchoice
@@ -90,6 +94,7 @@
 	}%
 }
 
+%Veraltet - Wird Entfernt -> inputtikz
 \newcommand{\tikzcell}[1]{%
 	\begin{minipage}[c]{\linewidth}
 		\centering
@@ -187,3 +192,51 @@
 	}
 }
 \makeatother
+
+%------------------------------------------------------------------
+% Semesteranzeigelogik
+%------------------------------------------------------------------
+
+%% --- AUFGABE 1 (Wird gedruckt, da SoSe26 in der Liste steht) ---
+%\usedin{SoSe26, WiSe27}{
+%	\teilaufgabe{}[]
+%	%Verwendet: SoSe26, WiSe27
+%	
+%	\answerbox[mode=grid,step=5mm,height=6cm,info={},result={}]{
+
+%	}
+%}
+%
+%% --- AUFGABE 2 (Wird ignoriert, da nur WiSe25) ---
+%\usedin{WiSe25}{
+%	\teilaufgabe{Berechnen Sie die Laplace-Transformierte...}[4]
+%	\answerbox{ ... }
+%}
+
+
+% Die Logik zum Prüfen einer kommagetrennten Liste
+\ExplSyntaxOn
+% Interner Speicher für das gewählte Semester (Standardwert: ALLE)
+\tl_new:N \l_klausur_semester_tl
+\tl_set:Nn \l_klausur_semester_tl { ALLE }
+
+% Befehl zum Setzen des Semesters: \setsemester{SoSe26}
+\NewDocumentCommand{\setsemester}{ m }
+{
+	\tl_set:Nn \l_klausur_semester_tl { #1 }
+}
+
+% Befehl zum Filtern der Aufgaben: \usedin{SoSe26, WiSe27}{ ... }
+\NewDocumentCommand{\usedin}{ m +m }
+{
+	\str_if_eq:VnTF \l_klausur_semester_tl { ALLE }
+	{ #2 }
+	{
+		\clist_set:Nn \l_tmpa_clist { #1 }
+		\clist_if_in:NVT \l_tmpa_clist \l_klausur_semester_tl
+		{
+			#2
+		}
+	}
+}
+\ExplSyntaxOff
