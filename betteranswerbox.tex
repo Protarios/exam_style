@@ -1,161 +1,151 @@
-\long\def\answerbox@info{}
-\long\def\answerbox@solution{}
+%Die Betteranserbox erlaubt komplexere Antwortboxen die auch verbatim Umgebungen unterstützen
+%Beispiel zu Nutzung:
+%
+%\begin{banswerbox}[mode=grid,height=5cm]
+%	\begin{info}
+%		Berechne \(2+2\).
+%	\end{info}
+%	\begin{result}
+%		\(4\)
+%	\end{result}
+%	\begin{fullsolution}
+%		\(2+2=4\).
+%	\end{fullsolution}
+%\end{banswerbox}
 
-\NewDocumentEnvironment{answerinfo}{+b}
-{
-	\gdef\answerbox@info{#1}
-}
-{}
 
-\NewDocumentEnvironment{answersolution}{+b}
-{
-	\gdef\answerbox@solution{#1}
-}
-{}
+\RequirePackage{tcolorbox,verbatim}
+\tcbuselibrary{skins,breakable}
 
-\newif\ifanswerboxshowinfo
+\newif\ifbanswerboxshowinfo
 
-\NewDocumentEnvironment{answerbox}{O{}}
-{
-	% -------------------------
-	% DEFAULTS (wie bei dir)
-	% -------------------------
-	\pgfkeys{
-		taskbox/.is family,
-		taskbox/default/.style={
-			mode=empty,
-			step=5mm,
-			bg=white,
-			height=10cm,
-			arc=1mm,
-			rule=0.5pt,
-			showinfo=true
-		},
-		taskbox/mode/.store in=\taskmode,
-		taskbox/step/.store in=\taskstep,
-		taskbox/bg/.store in=\taskbg,
-		taskbox/height/.store in=\taskheight,
-		taskbox/arc/.store in=\taskarc,
-		taskbox/rule/.store in=\taskrule,
-		taskbox/showinfo/.is if=answerboxshowinfo
+\pgfkeys{
+	/banswerbox/.is family,
+	/banswerbox,
+	mode/.store in=\banswerboxmode,
+	step/.store in=\banswerboxstep,
+	bg/.store in=\banswerboxbg,
+	height/.store in=\banswerboxheight,
+	arc/.store in=\banswerboxarc,
+	rule/.store in=\banswerboxrule,
+	showinfo/.is if=banswerboxshowinfo,
+	defaults/.style={
+		mode=empty,step=5mm,bg=white,height=10cm,
+		arc=1mm,rule=0.5pt,showinfo=true
 	}
+}
+
+\newcommand{\banswerboxpattern}{%
+	\begin{scope}
+		\clip (interior.south west) rectangle (interior.north east);
+		\pgfextractx{\dimen0}{\pgfpointdiff
+			{\pgfpointanchor{interior}{south west}}
+			{\pgfpointanchor{interior}{north east}}}%
+		\edef\banswerboxwidth{\the\dimen0}%
+		\pgfextracty{\dimen2}{\pgfpointdiff
+			{\pgfpointanchor{interior}{south west}}
+			{\pgfpointanchor{interior}{north east}}}%
+		\edef\banswerboxsegmentheight{\the\dimen2}%
+		\pgfmathtruncatemacro{\banswerboxcolumns}
+		{floor(\banswerboxwidth/\banswerboxstep)}
+		\pgfmathtruncatemacro{\banswerboxrows}
+		{floor(\banswerboxsegmentheight/\banswerboxstep)}
+		\begin{scope}[shift={(interior.south west)}]
+			\csname banswerboxpattern\banswerboxmode\endcsname
+		\end{scope}
+	\end{scope}%
+}
+
+\newcommand{\banswerboxpatterngrid}{%
+	\ifnum\banswerboxcolumns>0\relax
+	\foreach \i in {1,...,\banswerboxcolumns}{
+		\draw[gray!40] (\i*\banswerboxstep,0)
+		-- (\i*\banswerboxstep,\banswerboxsegmentheight);
+	}
+	\fi
+	\banswerboxpatternlines
+}
+
+\newcommand{\banswerboxpatternlines}{%
+	\ifnum\banswerboxrows>0\relax
+	\foreach \j in {1,...,\banswerboxrows}{
+		\draw[gray!40] (0,\j*\banswerboxstep)
+		-- (\banswerboxwidth,\j*\banswerboxstep);
+	}
+	\fi
+}
+
+\newcommand{\banswerboxpatterndots}{%
+	\path[
+	pattern={Dots[distance=\banswerboxstep,radius=0.35pt]},
+	pattern color=gray!40
+	] (0,0) rectangle (\banswerboxwidth,\banswerboxsegmentheight);
+}
+
+\newcommand{\banswerboxpatternempty}{}
+
+\begingroup
+\makeatletter
+\gdef\banswerboxskip{%
+	\@bsphack
+	\let\do\@makeother\dospecials
+	\catcode13=\active
+	\let\verbatim@startline\relax
+	\let\verbatim@addtoline\@gobble
+	\let\verbatim@processline\relax
+	\let\verbatim@finish\relax
+	\verbatim@
+}
+\gdef\banswerboxendskip{\@esphack}
+\endgroup
+
+\newenvironment{canswerinfo}{}{\par}
+\newenvironment{canswerresult}{}{\par}
+\newenvironment{canswersolution}{\color{red}}{\par}
+
+\NewDocumentEnvironment{banswerbox}{O{}}{%
+	\pgfkeys{/banswerbox,defaults,#1}%
+	\let\banswerboxunderlay\relax
 	
-	\pgfkeys{/taskbox, default, #1}
+	\ifdefined\showsolutions
+	\let\canswerresult\banswerboxskip
+	\let\endcanswerresult\banswerboxendskip
+	\ifbanswerboxshowinfo\else
+	\let\canswerinfo\banswerboxskip
+	\let\endcanswerinfo\banswerboxendskip
+	\fi
+	\else
+	\let\canswersolution\banswerboxskip
+	\let\endcanswersolution\banswerboxendskip
+	\ifdefined\showresults\else
+	\let\canswerresult\banswerboxskip
+	\let\endcanswerresult\banswerboxendskip
+	\let\banswerboxunderlay\banswerboxpattern
+	\fi
+	\fi
 	
-	\noindent
+	\let\info\canswerinfo
+	\let\endinfo\endcanswerinfo
+	\let\result\canswerresult
+	\let\endresult\endcanswerresult
+	\let\fullsolution\canswersolution
+	\let\endfullsolution\endcanswersolution
+	
 	\begin{tcolorbox}[
 		enhanced,
-		breakable,
 		width=\linewidth,
-		height=\taskheight,
 		colframe=black,
-		colback=\taskbg,
-		boxrule=\taskrule,
-		arc=\taskarc,
+		colback=\banswerboxbg,
+		boxrule=\banswerboxrule,
+		arc=\banswerboxarc,
 		boxsep=0mm,
 		left=2mm,right=2mm,top=2mm,bottom=2mm,
-		
-		underlay={
-			\begin{scope}
-				\clip (interior.south west) rectangle (interior.north east);
-				
-				\pgfmathsetlengthmacro{\Step}{\taskstep}
-				\pgfmathsetlengthmacro{\W}{\tcbtextwidth}
-				\pgfmathsetlengthmacro{\H}{\taskheight}
-				
-				\pgfmathtruncatemacro{\Nx}{floor(\W/\Step)}
-				\pgfmathtruncatemacro{\Ny}{floor(\H/\Step)}
-				
-				\ifdefined\showsolutions
-				\else
-				\ifdefined\showresults
-				\else
-				
-				% -------------------------
-				% GRID
-				% -------------------------
-				\ifnum\pdfstrcmp{\taskmode}{grid}=0
-				\foreach \i in {1,...,\Nx}{
-					\draw[gray!40]
-					([xshift=\i*\Step]interior.south west)
-					-- ([xshift=\i*\Step]interior.north west);
-				}
-				
-				\foreach \j in {1,...,\Ny}{
-					\draw[gray!40]
-					([yshift=\j*\Step]interior.south west)
-					-- ([yshift=\j*\Step]interior.south east);
-				}
-				
-				% -------------------------
-				% DOTS
-				% -------------------------
-				\else\ifnum\pdfstrcmp{\taskmode}{dots}=0
-				\foreach \i in {1,...,\Nx}{
-					\foreach \j in {1,...,\Ny}{
-						\fill[gray!40]
-						([xshift=\i*\Step,yshift=\j*\Step]interior.south west)
-						circle (0.35pt);
-					}
-				}
-				
-				% -------------------------
-				% LINES
-				% -------------------------
-				\else\ifnum\pdfstrcmp{\taskmode}{lines}=0
-				\foreach \j in {1,...,\Ny}{
-					\draw[gray!40]
-					([yshift=\j*\Step]interior.south west)
-					-- ([yshift=\j*\Step]interior.south east);
-				}
-				\fi\fi\fi
-				
-				\fi\fi
-			\end{scope}
-		}
-		]
-	}
-	
-{
-	\ifdefined\showsolutions
-	
-	\ifanswerboxshowinfo
-	\answerbox@info\par
-	\fi
-	
-	{\color{red}\answerbox@solution}
-	
-	\else
-	
-	\answerbox@info
-	
-	\ifdefined\showresults
-	\answerbox@solution
-	\fi
-	
-	\fi
-	
-\end{tcolorbox}
-\vspace{0.3cm}
+		unbreakable,
+		height=\banswerboxheight,
+		height plus=0pt,
+		underlay={\banswerboxunderlay}
+		]%
+	}{%
+	\end{tcolorbox}%
+	\par\vspace{0.3cm}%
 }
-
-% Verwendung
-%\begin{answerbox}[mode=grid,height=8cm]
-%	
-%	\begin{answerinfo}
-%		\textbf{2. Boolesche Gleichungen}
-%		
-%		\begin{lstlisting}
-%			AND(A,B) = A * B
-%			OR(A,B)  = A + B
-%		\end{lstlisting}
-%		
-%	\end{answerinfo}
-%	
-%	\begin{answersolution}
-%		\begin{align}
-%			F &= A \cdot B + \overline{A}
-%		\end{align}
-%	\end{answersolution}
-%	
-%\end{answerbox}

@@ -107,6 +107,8 @@
 \usepackage{subcaption}       % Teilabbildungen (Subfigures)
 \usepackage{tikz}
 \usepackage{pgfplots}
+%\usepackage{tikzscale} % Ermöglicht \includegraphics[width=...]{...tikz}
+\usepackage{adjustbox}  % Stellt \adjustbox und die Option valign bereit
 \usepackage{bm} %Boldmath
 \DeclareMathOperator{\arccot}{arccot}
 \usepackage{wrapfig}
@@ -178,7 +180,7 @@
 \definecolor{tableheader}{RGB}{220,230,245}
 
 \usepackage{listings}
-\include{_style/codestyle_st}
+\input{_style/codestyle_st}
 \usepackage{parskip}
 \usepackage{tcolorbox} % Box für die Titelseite
 \tcbuselibrary{listings,skins}
@@ -245,8 +247,8 @@
 %% Answerbox einbinden
 %% ------------------------------------------------------------
 
-%\include{_style/answerbox.tex}
-
+\include{_style/answerbox.tex}
+\include{_style/betteranswerbox.tex}
 
 
 
@@ -625,6 +627,22 @@
 
 %----------------------------------------------------------------------------------------
 
+\pgfkeys{
+	/inputtikz/.is family,
+	/inputtikz,
+	width/.initial=\textwidth,
+	valign/.initial=b,
+}
+
+\newcommand{\inputtikz}[2][]{%
+	\pgfkeys{/inputtikz,#1}%
+	\adjustbox{
+		width=\pgfkeysvalueof{/inputtikz/width},
+		valign=\pgfkeysvalueof{/inputtikz/valign}
+	}{%
+		\input{#2}%
+	}%
+}
 
 
 %------------------------------------------------------------------

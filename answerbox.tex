@@ -2,7 +2,6 @@
 
 \NewDocumentCommand{\answerbox}{O{} +m}{%
 	%
-	\newif\iftaskshowinfo
 	% -------------------------
 	% defaults
 	% -------------------------
@@ -16,7 +15,6 @@
 			arc=1mm,
 			rule=0.5pt,
 			info={},
-			showinfo=true,
 			result={}
 		},
 		taskbox/mode/.store in=\taskmode,
@@ -26,7 +24,6 @@
 		taskbox/arc/.store in=\taskarc,
 		taskbox/rule/.store in=\taskrule,
 		taskbox/info/.store in=\taskinfo,
-		taskbox/showinfo/.is if=taskshowinfo,
 		taskbox/result/.store in=\taskresult
 	}
 	\pgfkeys{/taskbox, default, #1}
@@ -91,13 +88,10 @@
 				% -------------------------
 				\else\ifnum\pdfstrcmp{\taskmode}{dots}=0
 				
-				\foreach \i in {1,...,\Nx}{
-					\foreach \j in {1,...,\Ny}{
-						\fill[gray!40]
-						([xshift=\i*\Step,yshift=\j*\Step]interior.south west)
-						circle (0.35pt);
-					}
-				}
+				\path[
+				pattern={Dots[distance=\Step,radius=0.35pt]},
+				pattern color=gray!40
+				] (interior.south west) rectangle (interior.north east);
 				
 				% -------------------------
 				% LINES
@@ -120,24 +114,20 @@
 		% content / solution switch
 		% -------------------------
 		\begingroup
-				
+		
 		\ifdefined\showsolutions
-			\iftaskshowinfo
-				\ifdefempty{\taskinfo}{}{%
-					\taskinfo\newline
-				}
-			\fi
-			{\color{red}#2}
+		{\color{red}#2}
+		\else		
+		\ifdefined\showresults
+		\ifdefempty{\taskresult}{}{%
+			\taskresult
+			%					\fbox{\taskresult}
+		}
 		\else
-			\ifdefempty{\taskinfo}{}{%
-				\taskinfo
-			}
-			\ifdefined\showresults
-				\ifdefempty{\taskresult}{}{%
-					\taskresult
-					%					\fbox{\taskresult}
-				}
-			\fi	
+		\ifdefempty{\taskinfo}{}{%
+			\taskinfo
+		}
+		\fi	
 		\fi
 		
 		\endgroup
