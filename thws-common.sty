@@ -361,6 +361,16 @@
 	}\ULon{#2}%
 }
 
+% Eine Datei pro LaTeX-Lauf nur einmal unter demselben Namen einlesen.
+\makeatletter
+\providecommand{\inputonce}[1]{%
+  \@ifundefined{thws@inputonce@#1}{%
+    \expandafter\gdef\csname thws@inputonce@#1\endcsname{}%
+    \input{#1}%
+  }{}%
+}
+\makeatother
+
 % Kapitel- und TikZ-Inputs haben getrennte Befehle für po4a.
 \newcommand{\inputchapter}[1]{%
 	\input{#1}%
