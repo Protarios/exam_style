@@ -51,6 +51,8 @@
 \@ifclassloaded{beamer}{\RequirePackage{trfsigns}}{} % newtxmath definiert \laplace bereits
 \RequirePackage{amsfonts} % zusaetzliche mathematische Schriften
 \RequirePackage{amsthm}   % Theoremumgebungen
+\RequirePackage{siunitx} %\unit{\kilo\gram} bzw. \qty{9.81}{\meter\per\second\squared}
+\sisetup{locale = DE} % Dezimalkomma und deutsche Konventionen
 
 % --- PDF-Animation ----------------------------------------------------------
 \RequirePackage[controls]{animate} % PDF-Einzelbild-Animationen
