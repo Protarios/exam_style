@@ -1,21 +1,41 @@
-%Die Betteranserbox erlaubt komplexere Antwortboxen die auch verbatim Umgebungen unterstützen
-%Beispiel zu Nutzung:
+% Die Betteranswerbox erlaubt komplexere Antwortboxen,
+% die auch Verbatim-Umgebungen unterstützen.
 %
-%\begin{banswerbox}[mode=grid,height=5cm]
-%	\begin{info}
-%		Berechne \(2+2\).
-%	\end{info}
-%	\begin{result}
-%		\(4\)
-%	\end{result}
-%	\begin{fullsolution}
-%		\(2+2=4\).
-%	\end{fullsolution}
-%\end{banswerbox}
+% Beispiel zur Nutzung:
+%
+% \begin{banswerbox}[mode=grid,height=5cm]
+	%     \begin{info}
+		%         Berechne \(2+2\).
+		%     \end{info}
+	%     \begin{result}
+		%         \(4\)
+		%     \end{result}
+	%     \begin{fullsolution}
+		%         \(2+2=4\).
+		%     \end{fullsolution}
+	% \end{banswerbox}
+%
+% Ausgabeverhalten:
+%
+% Klausur:
+%     info + Hintergrundmuster
+%
+% \showresults:
+%     info + result
+%
+% \showsolutions:
+%     fullsolution, sofern nicht leer
+%     andernfalls info, sofern showinfo=true
 
 
 \RequirePackage{tcolorbox,verbatim}
 \tcbuselibrary{skins,breakable}
+\usetikzlibrary{patterns.meta}
+
+
+% ---------------------------------------------------------
+% Optionen
+% ---------------------------------------------------------
 
 \newif\ifbanswerboxshowinfo
 
@@ -30,62 +50,106 @@
 	rule/.store in=\banswerboxrule,
 	showinfo/.is if=banswerboxshowinfo,
 	defaults/.style={
-		mode=empty,step=5mm,bg=white,height=10cm,
-		arc=1mm,rule=0.5pt,showinfo=true
+		mode=empty,
+		step=5mm,
+		bg=white,
+		height=10cm,
+		arc=1mm,
+		rule=0.5pt,
+		showinfo=true
 	}
 }
 
+
+% ---------------------------------------------------------
+% Hintergrundmuster
+% ---------------------------------------------------------
+
 \newcommand{\banswerboxpattern}{%
 	\begin{scope}
-		\clip (interior.south west) rectangle (interior.north east);
+		\clip (interior.south west)
+		rectangle (interior.north east);
+		
 		\pgfextractx{\dimen0}{\pgfpointdiff
 			{\pgfpointanchor{interior}{south west}}
 			{\pgfpointanchor{interior}{north east}}}%
+		
 		\edef\banswerboxwidth{\the\dimen0}%
+		
 		\pgfextracty{\dimen2}{\pgfpointdiff
 			{\pgfpointanchor{interior}{south west}}
 			{\pgfpointanchor{interior}{north east}}}%
+		
 		\edef\banswerboxsegmentheight{\the\dimen2}%
+		
 		\pgfmathtruncatemacro{\banswerboxcolumns}
 		{floor(\banswerboxwidth/\banswerboxstep)}
+		
 		\pgfmathtruncatemacro{\banswerboxrows}
 		{floor(\banswerboxsegmentheight/\banswerboxstep)}
+		
 		\begin{scope}[shift={(interior.south west)}]
 			\csname banswerboxpattern\banswerboxmode\endcsname
 		\end{scope}
 	\end{scope}%
 }
 
+
+% Kariertes Hintergrundmuster
+
 \newcommand{\banswerboxpatterngrid}{%
 	\ifnum\banswerboxcolumns>0\relax
 	\foreach \i in {1,...,\banswerboxcolumns}{
-		\draw[gray!40] (\i*\banswerboxstep,0)
+		\draw[gray!40]
+		(\i*\banswerboxstep,0)
 		-- (\i*\banswerboxstep,\banswerboxsegmentheight);
 	}
 	\fi
 	\banswerboxpatternlines
 }
 
+
+% Liniertes Hintergrundmuster
+
 \newcommand{\banswerboxpatternlines}{%
 	\ifnum\banswerboxrows>0\relax
 	\foreach \j in {1,...,\banswerboxrows}{
-		\draw[gray!40] (0,\j*\banswerboxstep)
+		\draw[gray!40]
+		(0,\j*\banswerboxstep)
 		-- (\banswerboxwidth,\j*\banswerboxstep);
 	}
 	\fi
 }
 
+
+% Gepunktetes Hintergrundmuster
+
 \newcommand{\banswerboxpatterndots}{%
 	\path[
-	pattern={Dots[distance=\banswerboxstep,radius=0.35pt]},
+	pattern={
+		Dots[
+		distance=\banswerboxstep,
+		radius=0.35pt
+		]
+	},
 	pattern color=gray!40
-	] (0,0) rectangle (\banswerboxwidth,\banswerboxsegmentheight);
+	] (0,0) rectangle
+	(\banswerboxwidth,\banswerboxsegmentheight);
 }
+
+
+% Kein Hintergrundmuster
 
 \newcommand{\banswerboxpatternempty}{}
 
+
+% ---------------------------------------------------------
+% Verbatim-kompatibles Überspringen von Umgebungen
+% ---------------------------------------------------------
+
 \begingroup
 \makeatletter
+
 \gdef\banswerboxskip{%
 	\@bsphack
 	\let\do\@makeother\dospecials
@@ -96,40 +160,183 @@
 	\let\verbatim@finish\relax
 	\verbatim@
 }
-\gdef\banswerboxendskip{\@esphack}
+
+\gdef\banswerboxendskip{%
+	\@esphack
+}
+
 \endgroup
 
-\newenvironment{canswerinfo}{}{\par}
-\newenvironment{canswerresult}{}{\par}
-\newenvironment{canswersolution}{\color{red}}{\par}
+
+% ---------------------------------------------------------
+% Standardumgebungen
+% ---------------------------------------------------------
+
+\newenvironment{canswerinfo}
+{}
+{\par}
+
+\newenvironment{canswerresult}
+{}
+{\par}
+
+\newenvironment{canswersolution}
+{\color{red}}
+{\par}
+
+
+% ---------------------------------------------------------
+% Speicherboxen
+% ---------------------------------------------------------
+
+\newbox\banswerboxinfobox
+\newbox\banswerboxsolutionbox
+\newbox\banswerboxvoidbox
+
+
+% ---------------------------------------------------------
+% Zwischenspeichern des Informationstextes
+% ---------------------------------------------------------
+
+\newenvironment{banswerboxcaptureinfo}{%
+	\global\setbox\banswerboxinfobox=\vbox\bgroup
+	\hsize=\linewidth
+}{%
+	\par
+	\egroup
+}
+
+
+% ---------------------------------------------------------
+% Zwischenspeichern der vollständigen Lösung
+% ---------------------------------------------------------
+
+\newenvironment{banswerboxcapturesolution}{%
+	\global\setbox\banswerboxsolutionbox=\vbox\bgroup
+	\hsize=\linewidth
+	\color{red}%
+}{%
+	\par
+	\egroup
+}
+
+
+% ---------------------------------------------------------
+% Ausgabe im Lösungsmodus
+%
+% Die vollständige Lösung hat Vorrang vor info.
+% Ist die vollständige Lösung leer oder nicht vorhanden,
+% wird stattdessen info ausgegeben.
+% ---------------------------------------------------------
+
+\newcommand{\banswerboxoutputsolution}{%
+	\ifdim\dimexpr
+	\ht\banswerboxsolutionbox+
+	\dp\banswerboxsolutionbox
+	\relax>0pt
+	
+	% Vollständige Lösung vorhanden
+	\unvbox\banswerboxsolutionbox
+	
+	\else
+	
+	% Keine vollständige Lösung vorhanden
+	\ifbanswerboxshowinfo
+	\unvbox\banswerboxinfobox
+	\fi
+	
+	\fi
+}
+
+
+% ---------------------------------------------------------
+% Hauptumgebung: banswerbox
+% ---------------------------------------------------------
 
 \NewDocumentEnvironment{banswerbox}{O{}}{%
+	
+	% Standardoptionen und benutzerdefinierte Optionen
 	\pgfkeys{/banswerbox,defaults,#1}%
+	
+	% Standardmäßig kein Hintergrundmuster
 	\let\banswerboxunderlay\relax
 	
+	% Speicherboxen zurücksetzen
+	\global\setbox\banswerboxinfobox=\copy\banswerboxvoidbox
+	\global\setbox\banswerboxsolutionbox=\copy\banswerboxvoidbox
+	
+	
+	% -----------------------------------------------------
+	% Lösungsmodus
+	% -----------------------------------------------------
+	
 	\ifdefined\showsolutions
+	
+	% Kurzergebnis überspringen
 	\let\canswerresult\banswerboxskip
 	\let\endcanswerresult\banswerboxendskip
-	\ifbanswerboxshowinfo\else
+	
+	% Informationstext zwischenspeichern oder überspringen
+	\ifbanswerboxshowinfo
+	\let\canswerinfo\banswerboxcaptureinfo
+	\let\endcanswerinfo\endbanswerboxcaptureinfo
+	\else
 	\let\canswerinfo\banswerboxskip
 	\let\endcanswerinfo\banswerboxendskip
 	\fi
+	
+	% Vollständige Lösung zwischenspeichern
+	\let\canswersolution\banswerboxcapturesolution
+	\let\endcanswersolution\endbanswerboxcapturesolution
+	
 	\else
+	
+	
+	% -------------------------------------------------
+	% Klausurmodus oder Ergebnismodus
+	% -------------------------------------------------
+	
+	% Vollständige Lösung überspringen
 	\let\canswersolution\banswerboxskip
 	\let\endcanswersolution\banswerboxendskip
-	\ifdefined\showresults\else
+	
+	\ifdefined\showresults
+	
+	% Ergebnismodus:
+	% info und result werden direkt ausgegeben.
+	
+	\else
+	
+	% Klausurmodus:
+	% Kurzergebnis überspringen.
 	\let\canswerresult\banswerboxskip
 	\let\endcanswerresult\banswerboxendskip
+	
+	% Hintergrundmuster aktivieren
 	\let\banswerboxunderlay\banswerboxpattern
+	
 	\fi
+	
 	\fi
+	
+	
+	% -----------------------------------------------------
+	% Öffentliche Umgebungsnamen zuweisen
+	% -----------------------------------------------------
 	
 	\let\info\canswerinfo
 	\let\endinfo\endcanswerinfo
+	
 	\let\result\canswerresult
 	\let\endresult\endcanswerresult
+	
 	\let\fullsolution\canswersolution
 	\let\endfullsolution\endcanswersolution
+	
+	
+	% -----------------------------------------------------
+	% Antwortbox öffnen
+	% -----------------------------------------------------
 	
 	\begin{tcolorbox}[
 		enhanced,
@@ -139,13 +346,26 @@
 		boxrule=\banswerboxrule,
 		arc=\banswerboxarc,
 		boxsep=0mm,
-		left=2mm,right=2mm,top=2mm,bottom=2mm,
+		left=2mm,
+		right=2mm,
+		top=2mm,
+		bottom=2mm,
 		unbreakable,
 		height=\banswerboxheight,
 		height plus=0pt,
 		underlay={\banswerboxunderlay}
 		]%
+		
 	}{%
+		
+		% Im Lösungsmodus erst jetzt entscheiden,
+		% ob fullsolution oder info ausgegeben wird.
+		
+		\ifdefined\showsolutions
+		\banswerboxoutputsolution
+		\fi
+		
 	\end{tcolorbox}%
+	
 	\par\vspace{0.3cm}%
 }
