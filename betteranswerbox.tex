@@ -144,29 +144,12 @@
 
 
 % ---------------------------------------------------------
-% Verbatim-kompatibles Überspringen von Umgebungen
+% Ausgeblendete Abschnitte
 % ---------------------------------------------------------
 
-\begingroup
-\makeatletter
-
-\gdef\banswerboxskip{%
-	\@bsphack
-	\let\do\@makeother\dospecials
-	\catcode13=\active
-	\let\verbatim@startline\relax
-	\let\verbatim@addtoline\@gobble
-	\let\verbatim@processline\relax
-	\let\verbatim@finish\relax
-	\verbatim@
-}
-
-\gdef\banswerboxendskip{%
-	\@esphack
-}
-
-\endgroup
-
+% Inhalte können bereits als Argument von \usedin eingelesen sein.
+% In diesem Fall steht kein zeilenweiser Verbatim-Eingabestrom mehr zur Verfügung.
+\NewDocumentEnvironment{banswerboxdiscard}{+b}{}{}
 
 % ---------------------------------------------------------
 % Standardumgebungen
@@ -273,16 +256,16 @@
 	\ifdefined\showsolutions
 	
 	% Kurzergebnis überspringen
-	\let\canswerresult\banswerboxskip
-	\let\endcanswerresult\banswerboxendskip
+	\let\canswerresult\banswerboxdiscard
+	\let\endcanswerresult\endbanswerboxdiscard
 	
 	% Informationstext zwischenspeichern oder überspringen
 	\ifbanswerboxshowinfo
 	\let\canswerinfo\banswerboxcaptureinfo
 	\let\endcanswerinfo\endbanswerboxcaptureinfo
 	\else
-	\let\canswerinfo\banswerboxskip
-	\let\endcanswerinfo\banswerboxendskip
+	\let\canswerinfo\banswerboxdiscard
+	\let\endcanswerinfo\endbanswerboxdiscard
 	\fi
 	
 	% Vollständige Lösung zwischenspeichern
@@ -297,8 +280,8 @@
 	% -------------------------------------------------
 	
 	% Vollständige Lösung überspringen
-	\let\canswersolution\banswerboxskip
-	\let\endcanswersolution\banswerboxendskip
+	\let\canswersolution\banswerboxdiscard
+	\let\endcanswersolution\endbanswerboxdiscard
 	
 	\ifdefined\showresults
 	
@@ -309,8 +292,8 @@
 	
 	% Klausurmodus:
 	% Kurzergebnis überspringen.
-	\let\canswerresult\banswerboxskip
-	\let\endcanswerresult\banswerboxendskip
+	\let\canswerresult\banswerboxdiscard
+	\let\endcanswerresult\endbanswerboxdiscard
 	
 	% Hintergrundmuster aktivieren
 	\let\banswerboxunderlay\banswerboxpattern
